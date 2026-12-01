@@ -1,4 +1,4 @@
-import type { Afirmacao, Alternativa, Prova, Questao, TipoQuestao } from "./prova";
+import type { Afirmacao, Alternativa, Prova, Questao, QuestaoDiscursiva, QuestaoObjetiva, QuestaoVF, TipoQuestao } from "./prova";
 
 export const novoId = (): string => crypto.randomUUID();
 
@@ -10,6 +10,10 @@ export function novaAfirmacao(texto = "", verdadeira = true): Afirmacao {
   return { id: novoId(), texto, verdadeira };
 }
 
+export function novaQuestao(tipo: "objetiva", valor?: number): QuestaoObjetiva;
+export function novaQuestao(tipo: "vf", valor?: number): QuestaoVF;
+export function novaQuestao(tipo: "discursiva", valor?: number): QuestaoDiscursiva;
+export function novaQuestao(tipo: TipoQuestao, valor?: number): Questao;
 export function novaQuestao(tipo: TipoQuestao, valor = 1): Questao {
   const base = { id: novoId(), enunciado: "", valor, embaralharAlternativas: true };
   switch (tipo) {

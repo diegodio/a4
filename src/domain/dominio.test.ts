@@ -28,7 +28,7 @@ function provaExemplo(numeroVersoes = 4): Prova {
     objetiva("Velocidade média de $\\Delta s = 100\\,m$ em $10\\,s$?", ["1 m/s", "10 m/s", "100 m/s", "0,1 m/s"], 1, 2),
     objetiva("Unidade de aceleração no SI?", ["m/s", "m/s²", "N", "J", "W"], 1, 2),
     { ...novaQuestao("vf"), enunciado: "Julgue.", afirmacoes: [novaAfirmacao("A", true), novaAfirmacao("B", false), novaAfirmacao("C", false)] },
-    { ...novaQuestao("discursiva", 3), enunciado: "Explique MRU.", respostaEsperada: "Velocidade constante." } as Prova["questoes"][number],
+    { ...novaQuestao("discursiva", 3), enunciado: "Explique MRU.", respostaEsperada: "Velocidade constante." },
     objetiva("Qual é a maior?", ["1", "2", "3"], 2, 1),
   ];
   return p;
