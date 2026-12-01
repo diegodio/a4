@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { Cabecalho, Prova, Questao } from "@/domain/prova";
 import type { VersaoProva } from "@/domain/versoes";
 import { letraAlternativa } from "@/domain/letras";
-import { fmtData, fmtNumero } from "@/domain/formato";
+import { fmtData, fmtNumero, fmtValorProva } from "@/domain/formato";
 import { resolverCabecalho } from "@/domain/cabecalhos";
 import { TextoEditavel } from "./TextoEditavel";
 import { Markdown } from "@/components/Markdown";
@@ -99,7 +99,7 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
                 ))}
               <div className="cab-dados">
                 <span>Data {c.data ? fmtData(c.data) : "___/___/___"}</span>
-                <span>Valor: {c.valorTotal !== undefined ? fmtNumero(c.valorTotal) : ""}</span>
+                <span>Valor: {c.valorTotal !== undefined ? fmtValorProva(c.valorTotal) : ""}</span>
                 <span>Série: {txt("turma", "Série")}</span>
               </div>
             </td>

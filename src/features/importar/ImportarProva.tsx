@@ -5,7 +5,7 @@ import type { Prova } from "@/domain/prova";
 import { NOMES_TIPO } from "@/domain/prova";
 import { novaProva } from "@/domain/fabrica";
 import { interpretarTextoProva, type ResultadoImportacao } from "@/domain/importar";
-import { fmtNumero } from "@/domain/formato";
+import { fmtNumero, fmtValorProva } from "@/domain/formato";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useCriarProva } from "@/features/provas/hooks";
@@ -55,7 +55,7 @@ export function ImportarProva() {
         c.tipoAvaliacao && c.disciplina && `${c.tipoAvaliacao} de ${c.disciplina}`,
         c.periodo,
         c.professor && `Prof. ${c.professor}`,
-        c.valorTotal !== undefined && `Valor ${fmtNumero(c.valorTotal)}`,
+        c.valorTotal !== undefined && `Valor ${fmtValorProva(c.valorTotal)}`,
       ].filter(Boolean)
     : [];
 

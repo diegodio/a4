@@ -1,7 +1,7 @@
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import type { Prova } from "@/domain/prova";
 import { situacaoPontos } from "@/domain/pontos";
-import { fmtNumero } from "@/domain/formato";
+import { fmtNumero, fmtValorProva } from "@/domain/formato";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -20,8 +20,8 @@ export function ContadorPontos({ prova }: { prova: Prova }) {
         aria-label="Pontos da prova — clique para detalhes"
       >
         {temTotal && (s.bate ? <CircleCheck className="h-4 w-4" /> : <TriangleAlert className="h-4 w-4" />)}
-        Pontos {fmtNumero(s.soma)}
-        {temTotal && `/${fmtNumero(s.total!)}`}
+        Pontos {fmtValorProva(s.soma)}
+        {temTotal && `/${fmtValorProva(s.total!)}`}
       </PopoverTrigger>
       <PopoverContent>
         <p className="mb-2 font-medium">Pontuação</p>
