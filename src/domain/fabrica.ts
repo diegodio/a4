@@ -24,7 +24,7 @@ export function novaQuestao(tipo: TipoQuestao, valor = 1): Questao {
     case "vf":
       return { ...base, tipo, afirmacoes: [novaAfirmacao(), novaAfirmacao("", false)] };
     case "discursiva":
-      return { ...base, tipo, linhasResposta: 8 };
+      return { ...base, tipo, linhasResposta: 8, estiloResposta: "linhas" };
   }
 }
 
@@ -66,6 +66,7 @@ export function novaProva(titulo = "Nova prova"): Prova {
       modelo: "newton",
       escola: "",
       professor: "",
+      professora: false,
       disciplina: "",
       turma: "",
       data: new Date().toISOString().slice(0, 10),

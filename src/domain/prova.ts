@@ -48,7 +48,10 @@ export const QuestaoVFSchema = QuestaoBase.extend({
 
 export const QuestaoDiscursivaSchema = QuestaoBase.extend({
   tipo: z.literal("discursiva"),
+  /** Altura da área de resposta, em linhas (cada linha ≈ 8 mm). */
   linhasResposta: z.number().int().min(0).max(40).default(8),
+  /** "linhas": pautado; "espaco": espaço em branco (ex.: para cálculos). */
+  estiloResposta: z.enum(["linhas", "espaco"]).default("linhas"),
   respostaEsperada: z.string().optional(),
 });
 
@@ -66,6 +69,8 @@ export const CabecalhoSchema = z.object({
   escola: z.string().default(""),
   logoUrl: z.string().url().optional(),
   professor: z.string().default(""),
+  /** Imprime "Prof.ª" em vez de "Prof.". */
+  professora: z.boolean().default(false),
   disciplina: z.string().default(""),
   turma: z.string().default(""),
   data: z.string().default(""), // ISO yyyy-mm-dd

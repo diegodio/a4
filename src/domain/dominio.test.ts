@@ -219,3 +219,16 @@ describe("cabeçalho e título", () => {
     expect(resolverCabecalho({ ...p.cabecalho, modelo: "personalizado", escola: "Escola Y" })).toMatchObject({ escola: "Escola Y", fixo: false });
   });
 });
+
+describe("discursiva", () => {
+  it("estiloResposta padrão é 'linhas' e aceita 'espaco'", () => {
+    const p = provaExemplo();
+    const antiga = JSON.parse(JSON.stringify(p));
+    delete antiga.questoes[3].estiloResposta;
+    expect(migrarProva(antiga).questoes[3]).toMatchObject({ tipo: "discursiva", estiloResposta: "linhas" });
+    const q = p.questoes[3];
+    if (q.tipo !== "discursiva") throw new Error();
+    p.questoes[3] = { ...q, estiloResposta: "espaco" };
+    expect(ProvaSchema.safeParse(p).success).toBe(true);
+  });
+});

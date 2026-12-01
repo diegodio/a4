@@ -259,8 +259,18 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
 
         {q.tipo === "discursiva" && (
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Label htmlFor={`${id}-linhas`}>Linhas para resposta</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Label htmlFor={`${id}-estilo`}>Área de resposta</Label>
+              <NativeSelect
+                id={`${id}-estilo`}
+                className="h-7 text-xs"
+                value={q.estiloResposta ?? "linhas"}
+                onChange={(e) => onChange((atual) => (atual.tipo === "discursiva" ? { ...atual, estiloResposta: e.target.value === "espaco" ? "espaco" : "linhas" } : atual))}
+              >
+                <option value="linhas">Com linhas</option>
+                <option value="espaco">Espaço em branco (sem linhas)</option>
+              </NativeSelect>
+              <Label htmlFor={`${id}-linhas`}>Altura (em linhas)</Label>
               <CampoNumero
                 id={`${id}-linhas`}
                 inteiro

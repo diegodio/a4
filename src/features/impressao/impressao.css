@@ -72,6 +72,8 @@
 .folha-parenteses { white-space: nowrap; }
 .folha-pautas { margin: 2mm 0 0 1.4em; }
 .folha-pauta { height: 8mm; border-bottom: 1px solid #999; }
+.folha-espaco { margin-top: 2mm; }
+@media screen { .folha-espaco { outline: 1px dashed #d4d4d8; outline-offset: -1px; } } /* só na tela, para ver o tamanho */
 
 /* Folha de respostas */
 .folha-respostas { break-before: page; page-break-before: always; }

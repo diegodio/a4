@@ -107,7 +107,7 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
           <tr className="cab-linha2">
             <td className="cab-periodo">{txt("periodo", "Período")}</td>
             <td className="cab-avaliacao">AVALIAÇÃO DE {txt("disciplina", "Disciplina")}</td>
-            <td className="cab-prof">Prof: {txt("professor", "Professor")}</td>
+            <td className="cab-prof">{c.professora ? "Prof.ª" : "Prof."} {txt("professor", "Professor")}</td>
           </tr>
         </tbody>
       </table>
@@ -183,7 +183,10 @@ export function QuestaoImpressa({ questao: q, numero, interacao }: { questao: Qu
           ))}
         </ol>
       )}
-      {q.tipo === "discursiva" && q.linhasResposta > 0 && (
+      {q.tipo === "discursiva" && q.linhasResposta > 0 && q.estiloResposta === "espaco" && (
+        <div className="folha-espaco" style={{ height: `${q.linhasResposta * 8}mm` }} aria-hidden />
+      )}
+      {q.tipo === "discursiva" && q.linhasResposta > 0 && q.estiloResposta !== "espaco" && (
         <div className="folha-pautas" aria-hidden>
           {Array.from({ length: q.linhasResposta }, (_, i) => (
             <div key={i} className="folha-pauta" />
