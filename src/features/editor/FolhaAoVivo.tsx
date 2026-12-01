@@ -226,11 +226,6 @@ export function FolhaAoVivo({ prova, versao, selecionadaId, onSelecionar, onAbri
     [editavel, editarTexto, sensores, versao, arrastando, selecionadaId, onSelecionar, reordenar],
   );
 
-  // guias aproximadas de quebra de página (A4 com margens de 15 mm → 267 mm úteis por página)
-  const guias: number[] = [];
-  const util = 267 * MM;
-  for (let y = 15 * MM + util; y < altura - 15 * MM; y += util) guias.push(y);
-
   return (
     <div ref={area} className="relative h-full overflow-auto bg-zinc-200/70 dark:bg-zinc-800/60">
       {versao.embaralhada && (
@@ -255,11 +250,6 @@ export function FolhaAoVivo({ prova, versao, selecionadaId, onSelecionar, onAbri
       <div className="flex justify-center px-6 py-6">
         <div ref={folha} className="relative shadow-[0_1px_3px_rgba(0,0,0,.12),0_8px_24px_rgba(0,0,0,.08)]" style={{ zoom }}>
           <ProvaImpressa prova={prova} versao={versao} interacao={interacao} folhaRespostas={false} />
-          {guias.map((y, i) => (
-            <div key={y} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-zinc-300" style={{ top: y }} aria-hidden>
-              <span className="absolute right-1 -top-4 font-sans text-[10px] text-zinc-400">fim da página {i + 1} (aprox.)</span>
-            </div>
-          ))}
         </div>
       </div>
     </div>

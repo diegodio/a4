@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { alturaUsadaUltimaPagina, blocosAtePagina, espacoAntesDoQuadro, FOLGA } from "./paginacao";
+import { ALTURA_UTIL, alturaUsadaUltimaPagina, blocosAtePagina, espacoAntesDoQuadro, FOLGA, paginar } from "./paginacao";
 import { cn } from "@/lib/utils";
 import type { Cabecalho, Prova, Questao } from "@/domain/prova";
 import type { VersaoProva } from "@/domain/versoes";
@@ -338,67 +338,92 @@ export function FolhaRespostas({ prova, versao }: { prova: Prova; versao: Versao
 
 type PosicaoQuadro = "ultima" | "pagina1" | "pagina2" | "antesFormulario" | "depoisFormulario";
 
+interface Medidas {
+  inicio: number;
+  blocos: number[];
+  alturaQuadro: number;
+}
+
+function iguais(a: Medidas | null, b: Medidas) {
+  return (
+    !!a &&
+    Math.abs(a.inicio - b.inicio) <= 1 &&
+    Math.abs(a.alturaQuadro - b.alturaQuadro) <= 1 &&
+    a.blocos.length === b.blocos.length &&
+    a.blocos.every((x, i) => Math.abs(x - b.blocos[i]) <= 1)
+  );
+}
+
 /**
- * Para o quadro no pé de uma página: mede a folha e devolve o espaço (px) antes do quadro e
- * quantas questões ficam antes dele (`corte`); as demais continuam na página seguinte.
- * Recalcula quando o conteúdo muda de tamanho.
+ * Mede a folha: onde começam as questões (após cabeçalho/formulário), a altura de cada questão
+ * e a do quadro de respostas. As alturas não dependem da paginação, então não há realimentação.
  */
-function useQuadroNoPe(ref: React.RefObject<HTMLElement | null>, posicao: PosicaoQuadro | null, colunas: 1 | 2, total: number, conteudo: unknown) {
-  const [estado, setEstado] = useState<{ espaco: number; corte: number }>({ espaco: 0, corte: total });
-  const atual = useRef(estado);
+function useMedidas(ref: React.RefObject<HTMLElement | null>, ativo: boolean, conteudo: unknown): Medidas | null {
+  const [medidas, setMedidas] = useState<Medidas | null>(null);
+  const atual = useRef<Medidas | null>(null);
   useLayoutEffect(() => {
     const art = ref.current;
-    if (!posicao || !art) return;
+    if (!ativo || !art) return;
     const medir = () => {
       const listas = Array.from(art.querySelectorAll<HTMLElement>(":scope > .folha-questoes"));
-      const quadro = art.querySelector<HTMLElement>(":scope > .quadro");
-      if (!listas.length || !quadro) return;
+      if (!listas.length) return;
+      const quadro = art.querySelector<HTMLElement>(":scope > .quadro, :scope > .quadro-medida > .quadro");
       const padTopo = parseFloat(getComputedStyle(art).paddingTop) || 0;
-      const inicio = listas[0].offsetTop - padTopo;
-      const blocos = listas.flatMap((l) =>
-        Array.from(l.children).map((el) => (el as HTMLElement).offsetHeight + (parseFloat(getComputedStyle(el).marginBottom) || 0)),
-      );
-      const alturaQuadro = quadro.offsetHeight;
-      const corte =
-        posicao === "pagina1" || posicao === "pagina2"
-          ? blocosAtePagina(inicio, blocos, colunas, posicao === "pagina1" ? 1 : 2, alturaQuadro + FOLGA)
-          : blocos.length;
-      const usado = alturaUsadaUltimaPagina(inicio, blocos.slice(0, corte), colunas);
-      const espaco = Math.round(espacoAntesDoQuadro(usado, alturaQuadro));
-      const e = atual.current;
-      if (Math.abs(e.espaco - espaco) > 1 || e.corte !== corte) {
-        atual.current = { espaco, corte };
-        setEstado(atual.current);
+      const novo: Medidas = {
+        inicio: listas[0].offsetTop - padTopo,
+        blocos: listas.flatMap((l) =>
+          Array.from(l.children).map((el) => (el as HTMLElement).offsetHeight + (parseFloat(getComputedStyle(el).marginBottom) || 0)),
+        ),
+        alturaQuadro: quadro?.offsetHeight ?? 0,
+      };
+      if (!iguais(atual.current, novo)) {
+        atual.current = novo;
+        setMedidas(novo);
       }
     };
     medir();
     const ro = new ResizeObserver(medir);
-    art.querySelectorAll(":scope > .folha-questoes > *, :scope > .folha-cabecalho, :scope > .formulario").forEach((el) => ro.observe(el));
+    art.querySelectorAll(":scope > .folha-questoes > *, :scope > .folha-cabecalho, :scope > .formulario, :scope > .quadro").forEach((el) => ro.observe(el));
     let vivo = true;
     void document.fonts.ready.then(() => vivo && medir());
     return () => {
       vivo = false;
       ro.disconnect();
     };
-  }, [ref, posicao, colunas, total, conteudo, estado.corte]);
-  if (!posicao) return { espaco: 0, corte: total };
-  return { espaco: estado.espaco, corte: Math.min(estado.corte, total) };
+  }, [ref, ativo, conteudo, medidas]);
+  return ativo ? medidas : null;
 }
 
-/** A prova de uma versão, como sai no papel. Usada no preview e na rota de impressão. */
+/** Faixa entre duas páginas na folha ao vivo: resto da página em branco, margens e o rótulo da próxima. */
+function QuebraDePagina({ restante, proxima }: { restante: number; proxima: number }) {
+  return (
+    <div className="pagina-quebra nao-imprimir" aria-label={`Quebra de página — início da página ${proxima}`} role="separator">
+      <div style={{ height: Math.max(0, restante) }} />
+      <div className="pagina-quebra-margem" />
+      <div className="pagina-quebra-faixa">
+        <span>Página {proxima}</span>
+      </div>
+      <div className="pagina-quebra-margem" />
+    </div>
+  );
+}
+
+/** A prova de uma versão, como sai no papel. Usada no preview (em páginas) e na rota de impressão. */
 export function ProvaImpressa({ prova, versao, interacao, folhaRespostas }: Props) {
   const ref = useRef<HTMLElement>(null);
   const comQuadro = !!prova.impressao.quadroRespostas;
   const posicao: PosicaoQuadro = prova.impressao.posicaoQuadro ?? "ultima";
   const noPe = comQuadro && (posicao === "ultima" || posicao === "pagina1" || posicao === "pagina2");
   const colunas = prova.impressao.colunas === 2 ? 2 : 1;
-  const { espaco, corte } = useQuadroNoPe(ref, noPe ? posicao : null, colunas, versao.questoes.length, prova);
+  const emPaginas = !!interacao; // folha ao vivo do editor
+  const medidas = useMedidas(ref, noPe || emPaginas, prova);
+  const total = versao.questoes.length;
   const estilo = { "--folha-fonte": `${prova.impressao.tamanhoFonte}pt` } as CSSProperties;
   const estiloValor: EstiloValor = { formato: prova.impressao.formatoValor ?? "extenso", posicao: prova.impressao.posicaoValor ?? "direita" };
 
-  const montarLista = (itens: VersaoProva["questoes"], continua: boolean) => (
-    <div className={cn("folha-questoes", colunas === 2 && "folha-colunas-2", continua && "folha-questoes-continua")}>
-      {itens.map(({ questao, numero }) => {
+  const montarLista = (de: number, ate: number, extra?: { classe?: string; estilo?: CSSProperties; chave?: string }) => (
+    <div key={extra?.chave} className={cn("folha-questoes", colunas === 2 && "folha-colunas-2", extra?.classe)} style={extra?.estilo}>
+      {versao.questoes.slice(de, ate).map(({ questao, numero }) => {
         const conteudo = <QuestaoImpressa questao={questao} numero={numero} interacao={interacao} estiloValor={estiloValor} />;
         return (
           <div key={questao.id} className="folha-questao">
@@ -408,21 +433,76 @@ export function ProvaImpressa({ prova, versao, interacao, folhaRespostas }: Prop
       })}
     </div>
   );
-
   const quadro = <QuadroRespostas versao={versao} />;
-  const corpo = noPe ? (
-    <>
-      {montarLista(versao.questoes.slice(0, corte), false)}
-      <div className="quadro-espaco" style={{ height: espaco }} aria-hidden />
-      {quadro}
-      {corte < versao.questoes.length && montarLista(versao.questoes.slice(corte), true)}
-    </>
-  ) : (
-    montarLista(versao.questoes, false)
-  );
+
+  let corpo: ReactNode;
+  // medidas de antes de adicionar/remover questões não servem: desenha tudo, mede e depois pagina
+  if (emPaginas && medidas && medidas.blocos.length === total) {
+    // ===== Folha ao vivo: páginas separadas, mesma divisão da impressão =====
+    const Q = noPe ? medidas.alturaQuadro : 0;
+    const naPagina = posicao === "pagina1" ? 1 : posicao === "pagina2" ? 2 : 0;
+    let paginas = paginar(medidas.inicio, medidas.blocos, colunas, noPe && naPagina ? { naPagina, altura: Q + FOLGA } : undefined);
+    if (noPe && naPagina && paginas.length < naPagina) paginas = paginar(medidas.inicio, medidas.blocos, colunas); // prova curta: vai à última
+    const alvo = !noPe ? -1 : naPagina && paginas.length >= naPagina ? naPagina - 1 : paginas.length - 1;
+    const ultimaCabe = alvo !== paginas.length - 1 || ALTURA_UTIL - paginas[alvo].topo - paginas[alvo].usado >= Q + FOLGA;
+    const partes: ReactNode[] = [];
+    paginas.forEach((pg, k) => {
+      const livre = ALTURA_UTIL - pg.topo - pg.usado;
+      const cheia = colunas === 2 && !pg.balanceada;
+      partes.push(
+        montarLista(pg.de, pg.ate, {
+          chave: `pg${k}`,
+          classe: k > 0 ? "folha-questoes-pagina" : undefined,
+          estilo: cheia ? { height: ALTURA_UTIL - pg.topo - (k === alvo ? Q + FOLGA : 0), columnFill: "auto" } : undefined,
+        }),
+      );
+      const ocupadoLista = cheia ? ALTURA_UTIL - pg.topo - (k === alvo ? Q + FOLGA : 0) : pg.usado;
+      let resto = ALTURA_UTIL - pg.topo - ocupadoLista;
+      if (k === alvo && ultimaCabe) {
+        partes.push(<div key={`esp${k}`} style={{ height: Math.max(0, resto - Q) }} aria-hidden />);
+        partes.push(<div key={`q${k}`}>{quadro}</div>);
+        resto = 0;
+      }
+      const ultima = k === paginas.length - 1;
+      if (!ultima) partes.push(<QuebraDePagina key={`qb${k}`} restante={resto} proxima={k + 2} />);
+      else if (k === alvo && !ultimaCabe) {
+        partes.push(<QuebraDePagina key={`qb${k}`} restante={resto} proxima={k + 2} />);
+        partes.push(<div key="espx" style={{ height: ALTURA_UTIL - Q }} aria-hidden />);
+        partes.push(<div key="qx">{quadro}</div>);
+      } else partes.push(<div key="fim" style={{ height: Math.max(0, livre - (k === alvo ? livre : 0)) }} aria-hidden />);
+    });
+    // o quadro de medição precisa existir como filho direto (fica invisível)
+    corpo = (
+      <>
+        {partes}
+        {noPe && <div className="quadro-medida" aria-hidden>{quadro}</div>}
+      </>
+    );
+  } else if (noPe) {
+    // ===== Impressão: fluxo natural + espaço antes do quadro =====
+    let corte = total;
+    let espaco = 0;
+    if (medidas) {
+      const naPagina = posicao === "pagina1" ? 1 : posicao === "pagina2" ? 2 : 0;
+      corte = naPagina ? blocosAtePagina(medidas.inicio, medidas.blocos, colunas, naPagina, medidas.alturaQuadro + FOLGA) : total;
+      const usado = alturaUsadaUltimaPagina(medidas.inicio, medidas.blocos.slice(0, corte), colunas);
+      espaco = Math.round(espacoAntesDoQuadro(usado, medidas.alturaQuadro));
+    }
+    corpo = (
+      <>
+        {montarLista(0, corte, { chave: "a" })}
+        <div className="quadro-espaco" style={{ height: espaco }} aria-hidden />
+        {quadro}
+        {corte < total && montarLista(corte, total, { chave: "b", classe: "folha-questoes-continua" })}
+      </>
+    );
+  } else {
+    corpo = montarLista(0, total);
+  }
+
   const incluirFolha = folhaRespostas ?? prova.impressao.incluirFolhaRespostas;
   return (
-    <article ref={ref} className="folha" style={estilo}>
+    <article ref={ref} className={cn("folha", emPaginas && "folha-paginada")} style={estilo}>
       <CabecalhoImpresso prova={prova} versao={versao} interacao={interacao} />
       {comQuadro && posicao === "antesFormulario" && <div className="quadro-topo">{quadro}</div>}
       <FormularioImpresso prova={prova} />

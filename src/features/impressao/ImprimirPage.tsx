@@ -18,23 +18,6 @@ export async function aguardarRecursos(raiz: HTMLElement | null) {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
-/**
- * CSS de páginas nomeadas para o rodapé (margin boxes do @page).
- * O contador de páginas não reinicia entre versões no Chrome; por isso, ao imprimir todas as
- * versões num arquivo só, o rodapé mostra apenas "Versão X" (sem número de página).
- */
-function cssRodapes(letras: string[], multiplas: boolean, comPagina: boolean) {
-  const rodape = (nome: string, texto: string, pagina: boolean) =>
-    `@page ${nome} { @bottom-center { content: "${texto}"${pagina ? " counter(page)" : ""}; font: 8pt "Source Serif 4", Georgia, serif; color: #555; } }`;
-  return [
-    ...letras.map((l) => {
-      const texto = multiplas ? (comPagina ? `Versão ${l} — página ` : `Versão ${l}`) : "Página ";
-      return `.pagina-${l} { page: versao-${l}; }\n${rodape(`versao-${l}`, texto, comPagina || !multiplas)}`;
-    }),
-    `.pagina-gabarito { page: gabarito; }\n${rodape("gabarito", "Gabarito — página ", true)}`,
-  ].join("\n");
-}
-
 export default function ImprimirPage() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -98,7 +81,6 @@ export default function ImprimirPage() {
 
   return (
     <div className="min-h-full bg-background print:bg-white">
-      <style>{cssRodapes(versoes.map((v) => v.letra), versoes.length > 1, modo === "gabarito" || visiveis.length === 1)}</style>
       <div className="nao-imprimir sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2">
         <Button asChild variant="ghost" size="sm">
           <Link to={`/prova/${id}`}>

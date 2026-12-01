@@ -92,3 +92,65 @@ export function blocosAtePagina(inicio: number, blocos: number[], colunas: 1 | 2
   }
   return i;
 }
+
+export interface PaginaSimulada {
+  /** Índices [de, ate) dos blocos (questões) nesta página. */
+  de: number;
+  ate: number;
+  /** Altura ocupada pelas questões nesta página (a partir de `topo`). */
+  usado: number;
+  /** Espaço já ocupado no topo da página (cabeçalho/formulário na 1ª). */
+  topo: number;
+  /** 2 colunas balanceadas (última página de um trecho), em vez de preencher a 1ª coluna inteira. */
+  balanceada: boolean;
+}
+
+/**
+ * Divide as questões em páginas, como o navegador faz ao imprimir.
+ * `reserva` deixa espaço no pé da página `naPagina` (quadro de respostas); ali o trecho termina.
+ */
+export function paginar(
+  inicio: number,
+  blocos: number[],
+  colunas: 1 | 2,
+  reserva?: { naPagina: number; altura: number },
+  pagina = ALTURA_UTIL,
+): PaginaSimulada[] {
+  const paginas: PaginaSimulada[] = [];
+  let i = 0;
+  let topo = inicio;
+  for (let pg = 1; pg < 500; pg++) {
+    const comReserva = reserva?.naPagina === pg;
+    const disp = pagina - topo - (comReserva ? reserva!.altura : 0);
+    const resto = blocos.slice(i);
+    let k = 0;
+    let usado = 0;
+    let balanceada = false;
+    if (colunas === 1) {
+      while (k < resto.length && (usado + resto[k] <= disp + TOL || (usado === 0 && resto[k] > pagina - topo))) {
+        usado += resto[k];
+        k++;
+      }
+    } else if (preencherDuasColunas(resto, disp) === resto.length) {
+      k = resto.length;
+      balanceada = true;
+      usado = alturaBalanceada(resto);
+    } else {
+      k = preencherDuasColunas(resto, disp);
+      usado = disp;
+      if (comReserva) {
+        balanceada = true;
+        usado = alturaBalanceada(resto.slice(0, k));
+      }
+    }
+    if (k === 0 && topo === 0 && !comReserva && resto.length) {
+      k = 1; // bloco maior que uma página inteira
+      usado = resto[0];
+    }
+    paginas.push({ de: i, ate: i + k, usado, topo, balanceada });
+    i += k;
+    if (i >= blocos.length) break;
+    topo = 0;
+  }
+  return paginas;
+}

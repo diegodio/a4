@@ -45,7 +45,7 @@ Na fase 1 tudo fica salvo **no navegador** (`localStorage`). Não é preciso con
 - **Editor** (`#/prova/:id`): três áreas — banco de questões (recolhível), cards de questão e a folha A4 ao vivo.
   - Cards: tipo, enunciado (Markdown + LaTeX com prévia), imagem (upload redimensionado ou URL), valor, alternativas com a correta marcada, afirmações V/F, linhas de resposta, resolução para o gabarito.
   - Reordenar: arrastar pela alça (mouse ou teclado: espaço + setas) ou botões ↑ ↓.
-  - Folha ao vivo: clique seleciona a questão (e o card) e abre o menu flutuante, que fecha ao clicar fora ou com Esc; **duplo clique** (ou F2) edita o texto ali mesmo, mostrando o LaTeX cru; arrastar pela alça à esquerda reordena; o menu flutuante ajusta tipo, alternativa correta e valor.
+  - Folha ao vivo: mostrada em páginas A4 separadas (faixa “Página 2”, “Página 3”…), com a mesma divisão da impressão; clique seleciona a questão (e o card) e abre o menu flutuante, que fecha ao clicar fora ou com Esc; **duplo clique** (ou F2) edita o texto ali mesmo, mostrando o LaTeX cru; arrastar pela alça à esquerda reordena; o menu flutuante ajusta tipo, alternativa correta e valor.
   - Barra superior: título, status de salvamento, contador de pontos (verde quando bate com o “Valor total”, âmbar com ⚠ quando não), seletor de versões A/B/C, IA, configurações de impressão e menu Imprimir.
   - Salvamento automático ~1 s após cada alteração. Rascunhos inválidos são salvos; só a exportação é bloqueada.
 - **Impressão** (`#/prova/:id/imprimir?versao=A&modo=aluno`): use “Imprimir / Salvar PDF” e escolha “Salvar como PDF”, papel A4, margens padrão, sem cabeçalhos e rodapés do navegador.
@@ -92,8 +92,9 @@ supabase/        migrações e Edge Function (fases 2 e 4)
 ## Limitações conhecidas (fase 1)
 
 - **Armazenamento local:** as provas ficam só neste navegador. Imagens são guardadas como data URL (base64), e o `localStorage` tem cerca de 5 MB; com muitas imagens aparece um aviso de “armazenamento cheio”. Isso se resolve na fase 2, com o Supabase Storage.
-- **Rodapé ao imprimir todas as versões juntas:** o Chrome não reinicia o contador de páginas entre versões, então nesse caso o rodapé mostra só “Versão X”. Imprimindo uma versão por vez, o rodapé mostra “Versão X — página N”. Os rodapés usam *margin boxes* do `@page`, que dependem de navegador recente (Chrome/Edge 131+); em navegadores antigos o rodapé não aparece.
-- **Quebras de página no preview:** a folha ao vivo é contínua; as linhas tracejadas indicam aproximadamente onde a página termina. Com 2 colunas, a paginação real só aparece na impressão.
+- **Rodapé:** a prova sai sem rodapé (sem “Página N”).
+- ~~Rodapé ao imprimir todas as versões juntas~~ (removido): o Chrome não reinicia o contador de páginas entre versões, então nesse caso o rodapé mostra só “Versão X”. Imprimindo uma versão por vez, o rodapé mostra “Versão X — página N”. Os rodapés usam *margin boxes* do `@page`, que dependem de navegador recente (Chrome/Edge 131+); em navegadores antigos o rodapé não aparece.
+- **Páginas na folha ao vivo:** a divisão em páginas é calculada a partir da altura de cada questão na tela; diferenças de fonte no computador de quem imprime podem mudar a quebra em casos-limite.
 - **Cabeçalhos e rodapés do navegador** (data, título, URL): a página preenche as margens do `@page`, o que faz o Chrome/Edge omiti-los. Em outros navegadores, desmarque “Cabeçalhos e rodapés” na janela de impressão.
 - **Fonte da folha:** fixa em Source Serif 4 (carregada do Google Fonts). Sem internet, cai para Georgia/Times.
 - **DOCX, banco de questões, login e IA:** os botões e painéis já existem, mas mostram “em breve” até as fases correspondentes.
