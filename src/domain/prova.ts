@@ -62,6 +62,8 @@ export const QuestaoSchema = z.discriminatedUnion("tipo", [
 ]);
 
 export const MODELOS_CABECALHO = ["newton", "personalizado"] as const;
+export const TIPOS_AVALIACAO = ["Avaliação", "Prova", "Trabalho", "Recuperação"] as const;
+export const PERIODOS = ["1º Trimestre", "2º Trimestre", "3º Trimestre"] as const;
 
 export const CabecalhoSchema = z.object({
   /** "newton": cabeçalho do Colégio Newton Guimarães (escola e logo fixos). "personalizado": mesmo formato, campos livres. */
@@ -74,7 +76,9 @@ export const CabecalhoSchema = z.object({
   disciplina: z.string().default(""),
   turma: z.string().default(""),
   data: z.string().default(""), // ISO yyyy-mm-dd
-  periodo: z.string().default(""), // ex.: "1º Trimestre"
+  periodo: z.string().default(""), // um de PERIODOS (string para aceitar valores antigos)
+  /** Sai na 2ª linha do cabeçalho: "<TIPO> DE <DISCIPLINA>". */
+  tipoAvaliacao: z.enum(TIPOS_AVALIACAO).default("Avaliação"),
   valorTotal: z.number().nonnegative().optional(),
   instrucoes: z.string().default(""), // markdown
   camposAluno: z.object({
