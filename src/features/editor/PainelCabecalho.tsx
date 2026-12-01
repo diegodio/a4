@@ -6,7 +6,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { urlLogo } from "@/features/impressao/ProvaImpressa";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { EditorTexto } from "@/components/EditorTexto";
 import { lerLocal, gravarLocal } from "@/lib/armazenamento";
 import { CampoNumero } from "./CampoNumero";
 import { CampoImagem } from "./CampoImagem";
@@ -123,12 +123,13 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
           </fieldset>
           <div className="col-span-2 space-y-1">
             <Label htmlFor={`${id}-instr`}>Instruções</Label>
-            <Textarea
+            <EditorTexto
               id={`${id}-instr`}
+              aria-label="Instruções"
               rows={2}
-              value={c.instrucoes}
-              placeholder="ex.: - Use caneta azul ou preta. - Não é permitido o uso de calculadora."
-              onChange={(e) => onChange((x) => ({ ...x, instrucoes: e.target.value }))}
+              valor={c.instrucoes}
+              placeholder="ex.: Use caneta azul ou preta. Não é permitido o uso de calculadora."
+              onChange={(v) => onChange((x) => ({ ...x, instrucoes: v }))}
             />
           </div>
         </div>

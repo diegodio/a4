@@ -4,12 +4,11 @@ import { NOMES_TIPO, type Questao, type TipoQuestao } from "@/domain/prova";
 import type { Problema } from "@/domain/validar";
 import { converterQuestao, novaAfirmacao, novaAlternativa } from "@/domain/fabrica";
 import { letraAlternativa } from "@/domain/letras";
-import { Markdown } from "@/components/Markdown";
+import { EditorTexto } from "@/components/EditorTexto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { CampoNumero } from "./CampoNumero";
 import { CampoImagem } from "./CampoImagem";
@@ -31,8 +30,6 @@ export interface CardQuestaoProps {
   arrastando?: boolean;
   style?: React.CSSProperties;
 }
-
-const DICA_LATEX = "Equações: $v = \\frac{\\Delta s}{\\Delta t}$ na linha, ou $$...$$ em destaque. **negrito**, *itálico*, listas com “- ”.";
 
 function erroDe(problemas: Problema[], campo: string) {
   return problemas.find((p) => p.campo === campo)?.mensagem.replace(/^Questão \d+: /, "");
@@ -123,24 +120,15 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
         {/* Enunciado */}
         <div className="space-y-1">
           <Label htmlFor={`${id}-enunciado`}>Enunciado</Label>
-          <Textarea
+          <EditorTexto
             id={`${id}-enunciado`}
+            aria-label="Enunciado"
             rows={3}
-            value={q.enunciado}
+            valor={q.enunciado}
             placeholder="Digite o enunciado…"
-            aria-invalid={!!erroEnunciado}
-            aria-describedby={`${id}-dica`}
-            onChange={(e) => onChange((atual) => ({ ...atual, enunciado: e.target.value }))}
-            className={cn("font-mono text-[13px]", erroEnunciado && "border-destructive")}
+            invalido={!!erroEnunciado}
+            onChange={(v) => onChange((atual) => ({ ...atual, enunciado: v }))}
           />
-          <p id={`${id}-dica`} className="text-[11px] text-muted-foreground">
-            {DICA_LATEX}
-          </p>
-          {/[$*_]/.test(q.enunciado) && (
-            <div className="rounded-md border border-dashed bg-white p-2 font-serif text-sm text-zinc-900" aria-label="Prévia do enunciado">
-              <Markdown texto={q.enunciado} />
-            </div>
-          )}
         </div>
 
         <CampoImagem imagem={q.imagem} onChange={(imagem) => onChange((atual) => ({ ...atual, imagem }))} />
@@ -170,7 +158,7 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
                     value={a.texto}
                     placeholder={`Alternativa ${letraAlternativa(i)}`}
                     aria-invalid={!!erro}
-                    className={cn("h-8 font-mono text-[13px]", erro && "border-destructive", q.respostaCorretaId === a.id && "border-primary/60 bg-primary/5")}
+                    className={cn("h-8 text-sm", erro && "border-destructive", q.respostaCorretaId === a.id && "border-primary/60 bg-primary/5")}
                     onChange={(e) =>
                       onChange((atual) =>
                         atual.tipo === "objetiva"
@@ -237,7 +225,7 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
                     value={a.texto}
                     placeholder={`Afirmação ${i + 1}`}
                     aria-invalid={!!erro}
-                    className={cn("h-8 font-mono text-[13px]", erro && "border-destructive")}
+                    className={cn("h-8 text-sm", erro && "border-destructive")}
                     onChange={(e) =>
                       onChange((atual) =>
                         atual.tipo === "vf"
@@ -283,12 +271,12 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
             </div>
             <div className="space-y-1">
               <Label htmlFor={`${id}-esperada`}>Resposta esperada (vai para o gabarito)</Label>
-              <Textarea
+              <EditorTexto
                 id={`${id}-esperada`}
+                aria-label="Resposta esperada"
                 rows={2}
-                value={q.respostaEsperada ?? ""}
-                className="font-mono text-[13px]"
-                onChange={(e) => onChange((atual) => (atual.tipo === "discursiva" ? { ...atual, respostaEsperada: e.target.value || undefined } : atual))}
+                valor={q.respostaEsperada ?? ""}
+                onChange={(v) => onChange((atual) => (atual.tipo === "discursiva" ? { ...atual, respostaEsperada: v || undefined } : atual))}
               />
             </div>
           </div>
@@ -310,13 +298,14 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
 
         <details className="group" open={!!q.resolucao}>
           <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Resolução (só no gabarito do professor)</summary>
-          <Textarea
-            aria-label="Resolução"
-            rows={3}
-            className="mt-1 font-mono text-[13px]"
-            value={q.resolucao ?? ""}
-            onChange={(e) => onChange((atual) => ({ ...atual, resolucao: e.target.value || undefined }))}
-          />
+          <div className="mt-1">
+            <EditorTexto
+              aria-label="Resolução"
+              rows={3}
+              valor={q.resolucao ?? ""}
+              onChange={(v) => onChange((atual) => ({ ...atual, resolucao: v || undefined }))}
+            />
+          </div>
         </details>
 
         {problemas.length > 0 && (

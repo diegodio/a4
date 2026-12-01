@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DndContext, DragOverlay, closestCenter, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { SortableContext, rectSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { GripVertical, PanelLeftOpen, Shuffle } from "lucide-react";
@@ -27,13 +27,15 @@ interface Props {
   reordenar: (idAtivo: string, idAlvo: string) => void;
 }
 
-function MenuFlutuante({ questao: q, zoom, alterar, abrirNoCard }: { questao: Questao; zoom: number; alterar: (fn: (q: Questao) => Questao) => void; abrirNoCard: () => void }) {
+const MenuFlutuante = forwardRef<
+  HTMLDivElement,
+  { questao: Questao; pos: { top: number; left: number } | null; alterar: (fn: (q: Questao) => Questao) => void; abrirNoCard: () => void }
+>(function MenuFlutuante({ questao: q, pos, alterar, abrirNoCard }, ref) {
   return (
     <div
-      className="nao-imprimir absolute bottom-full right-0 z-20 mb-1 flex items-center gap-1.5 rounded-md border bg-popover p-1 font-sans text-xs text-popover-foreground shadow-md"
-      style={{ zoom: 1 / zoom }}
-      onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
+      ref={ref}
+      className="nao-imprimir absolute z-20 flex items-center gap-1.5 rounded-md border bg-popover p-1 font-sans text-xs text-popover-foreground shadow-md"
+      style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
       role="toolbar"
       aria-label="Ajustes da questão"
     >
@@ -65,17 +67,14 @@ function MenuFlutuante({ questao: q, zoom, alterar, abrirNoCard }: { questao: Qu
       </Button>
     </div>
   );
-}
+});
 
 function QuestaoNaFolha(props: {
   questao: Questao;
   numero: number;
   editavel: boolean;
   selecionada: boolean;
-  zoom: number;
   onSelecionar: () => void;
-  alterar: (fn: (q: Questao) => Questao) => void;
-  abrirNoCard: () => void;
   children: ReactNode;
 }) {
   const { questao, editavel, selecionada } = props;
@@ -100,7 +99,6 @@ function QuestaoNaFolha(props: {
           <GripVertical className="h-4 w-4" />
         </button>
       )}
-      {selecionada && editavel && <MenuFlutuante questao={questao} zoom={props.zoom} alterar={props.alterar} abrirNoCard={props.abrirNoCard} />}
       {props.children}
     </div>
   );
@@ -114,6 +112,47 @@ export function FolhaAoVivo({ prova, versao, selecionadaId, onSelecionar, onAbri
   const [arrastando, setArrastando] = useState<string | null>(null);
   const sensores = useSensoresDnd();
   const editavel = !versao.embaralhada;
+
+  // Menu flutuante: abre ao clicar numa questão na folha; fecha ao clicar fora, Esc ou trocar a seleção.
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const questaoMenu = editavel && menuId ? prova.questoes.find((q) => q.id === menuId) : undefined;
+
+  useEffect(() => {
+    if (menuId && selecionadaId !== menuId) setMenuId(null);
+  }, [selecionadaId, menuId]);
+
+  useEffect(() => {
+    if (!menuId) return;
+    const fora = (e: PointerEvent) => {
+      const alvo = e.target as Node;
+      if (menuRef.current?.contains(alvo) || document.getElementById(`folha-${menuId}`)?.contains(alvo)) return;
+      setMenuId(null);
+    };
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setMenuId(null);
+    document.addEventListener("pointerdown", fora, true);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", fora, true);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [menuId]);
+
+  useLayoutEffect(() => {
+    const caixa = area.current, menu = menuRef.current;
+    const el = menuId ? document.getElementById(`folha-${menuId}`) : null;
+    if (!caixa || !menu || !el) {
+      setMenuPos(null);
+      return;
+    }
+    const a = caixa.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const w = menu.offsetWidth, h = menu.offsetHeight, m = 8;
+    let top = r.top - a.top + caixa.scrollTop - h - 6;
+    if (top < caixa.scrollTop + m) top = r.bottom - a.top + caixa.scrollTop + 6; // não cabe em cima: vai para baixo
+    const left = Math.min(Math.max(r.right - a.left + caixa.scrollLeft - w, caixa.scrollLeft + m), caixa.scrollLeft + caixa.clientWidth - w - m);
+    setMenuPos({ top, left });
+  }, [menuId, questaoMenu, zoom, altura]);
 
   useEffect(() => {
     const el = area.current;
@@ -175,16 +214,16 @@ export function FolhaAoVivo({ prova, versao, selecionadaId, onSelecionar, onAbri
           numero={numero}
           editavel={editavel}
           selecionada={selecionadaId === questao.id}
-          zoom={zoom}
-          onSelecionar={() => onSelecionar(questao.id)}
-          alterar={(fn) => alterarQuestao(questao.id, fn)}
-          abrirNoCard={() => onAbrirNoCard(questao.id)}
+          onSelecionar={() => {
+            onSelecionar(questao.id);
+            setMenuId(questao.id);
+          }}
         >
           {conteudo}
         </QuestaoNaFolha>
       ),
     }),
-    [editavel, editarTexto, sensores, versao, arrastando, selecionadaId, zoom, onSelecionar, alterarQuestao, onAbrirNoCard, reordenar],
+    [editavel, editarTexto, sensores, versao, arrastando, selecionadaId, onSelecionar, reordenar],
   );
 
   // guias aproximadas de quebra de página (A4 com margens de 15 mm → 267 mm úteis por página)
@@ -200,6 +239,18 @@ export function FolhaAoVivo({ prova, versao, selecionadaId, onSelecionar, onAbri
             <Shuffle className="h-3.5 w-3.5" /> Versão {versao.letra} (embaralhada) — para editar, volte à versão A ou use os cards
           </span>
         </div>
+      )}
+      {questaoMenu && (
+        <MenuFlutuante
+          ref={menuRef}
+          questao={questaoMenu}
+          pos={menuPos}
+          alterar={(fn) => alterarQuestao(questaoMenu.id, fn)}
+          abrirNoCard={() => {
+            setMenuId(null);
+            onAbrirNoCard(questaoMenu.id);
+          }}
+        />
       )}
       <div className="flex justify-center px-6 py-6">
         <div ref={folha} className="relative shadow-[0_1px_3px_rgba(0,0,0,.12),0_8px_24px_rgba(0,0,0,.08)]" style={{ zoom }}>
