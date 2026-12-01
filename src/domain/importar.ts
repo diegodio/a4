@@ -76,7 +76,7 @@ export function extrairCabecalho(texto: string): Partial<Cabecalho> {
     if (mProf[1]) c.professora = true;
   }
   const mValor = /Valor\s*:\s*(\d+(?:[.,]\d+)?)/i.exec(texto);
-  if (mValor) c.valorTotal = numero(mValor[1]);
+  if (mValor && numero(mValor[1]) <= 10) c.valorTotal = numero(mValor[1]);
   return c;
 }
 

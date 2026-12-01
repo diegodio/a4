@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { EditorTexto } from "@/components/EditorTexto";
 import { lerLocal, gravarLocal } from "@/lib/armazenamento";
 import { CampoNumero } from "./CampoNumero";
+import { fmtValorProva } from "@/domain/formato";
 import { CampoImagem } from "./CampoImagem";
 
 interface Props {
@@ -141,9 +142,12 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
             <CampoNumero
               id={`${id}-total`}
               opcional
-              placeholder="opcional"
+              placeholder="0,0 a 10,0"
               valor={c.valorTotal}
-              onValor={(v) => onChange((x) => ({ ...x, valorTotal: v === undefined ? undefined : Math.max(0, v) }))}
+              formatar={fmtValorProva}
+              min={0}
+              max={10}
+              onValor={(v) => onChange((x) => ({ ...x, valorTotal: v }))}
             />
           </div>
           <fieldset className="col-span-2 flex flex-wrap gap-x-4 gap-y-1">

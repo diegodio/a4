@@ -242,3 +242,20 @@ describe("tipo de avaliação", () => {
     expect(ProvaSchema.safeParse({ ...p, cabecalho: { ...p.cabecalho, tipoAvaliacao: "Recuperação" } }).success).toBe(true);
   });
 });
+
+describe("valor da prova", () => {
+  it("formata com vírgula e 1 casa", async () => {
+    const { fmtValorProva } = await import("./formato");
+    expect(fmtValorProva(3)).toBe("3,0");
+    expect(fmtValorProva(2.5)).toBe("2,5");
+    expect(fmtValorProva(10)).toBe("10,0");
+    expect(fmtValorProva(7.25)).toBe("7,25");
+  });
+  it("só aceita de 0,0 a 10,0", () => {
+    const p = provaExemplo();
+    p.cabecalho.valorTotal = 12;
+    expect(validarProva(p).erros.map((e) => e.mensagem)).toContain("O valor da prova deve estar entre 0,0 e 10,0.");
+    p.cabecalho.valorTotal = 10;
+    expect(validarProva(p).erros).toEqual([]);
+  });
+});

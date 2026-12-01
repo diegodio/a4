@@ -81,7 +81,7 @@ export const CabecalhoSchema = z.object({
   periodo: z.string().default(""), // um de PERIODOS (string para aceitar valores antigos)
   /** Sai na 2ª linha do cabeçalho: "<TIPO> DE <DISCIPLINA>". */
   tipoAvaliacao: z.enum(TIPOS_AVALIACAO).default("Avaliação"),
-  valorTotal: z.number().nonnegative().optional(),
+  valorTotal: z.number().min(0).max(10).optional(), // 0,0 a 10,0
   instrucoes: z.string().default(""), // markdown
   /** 1 aluno ou dupla (2 linhas "Aluno / Nº"). */
   alunos: z.union([z.literal(1), z.literal(2)]).default(1),

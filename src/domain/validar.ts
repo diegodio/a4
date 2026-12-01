@@ -1,6 +1,6 @@
 import { ProvaSchema, type Prova, type Questao } from "./prova";
 import { situacaoPontos } from "./pontos";
-import { fmtNumero } from "./formato";
+import { fmtNumero, VALOR_PROVA_MAX } from "./formato";
 
 export interface Problema {
   /** Questão a que o problema se refere (ausente = prova/cabeçalho). */
@@ -70,6 +70,10 @@ export function validarProva(prova: Prova): ResultadoValidacao {
       });
     }
   }
+
+  const vt = prova.cabecalho.valorTotal;
+  if (vt !== undefined && (!Number.isFinite(vt) || vt < 0 || vt > VALOR_PROVA_MAX))
+    erros.push({ campo: "cabecalho.valorTotal", mensagem: "O valor da prova deve estar entre 0,0 e 10,0." });
 
   const pts = situacaoPontos(prova);
   if (!pts.bate && pts.total !== undefined) {
