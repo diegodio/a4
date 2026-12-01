@@ -89,7 +89,18 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
               </div>
             </>
           )}
-          {texto("professor", "Professor(a)")}
+          <div className="space-y-1">
+            {texto("professor", "Professor(a)")}
+            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                className="accent-[hsl(var(--primary))]"
+                checked={c.professora ?? false}
+                onChange={(e) => onChange((x) => ({ ...x, professora: e.target.checked }))}
+              />
+              Imprimir “Profa:” em vez de “Prof:”
+            </label>
+          </div>
           {texto("disciplina", "Disciplina", "sai como “AVALIAÇÃO DE …”")}
           {texto("turma", "Série")}
           {texto("periodo", "Período", "ex.: 1º Trimestre")}
