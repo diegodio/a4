@@ -7,6 +7,7 @@ import { Marca } from "@/components/Marca";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useApagarProva, useCriarProva, useDuplicarProva, useProvas } from "./hooks";
 import type { ResumoProva } from "./repositorio";
+import { ImportarProva } from "@/features/importar/ImportarProva";
 
 function normalizar(s: string) {
   return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -71,6 +72,7 @@ export default function ListaProvasPage() {
               onChange={(e) => setBusca(e.target.value)}
             />
           </div>
+          <ImportarProva />
           <Button onClick={nova} disabled={criar.isPending}>
             <FilePlus2 /> Nova prova
           </Button>

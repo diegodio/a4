@@ -36,6 +36,10 @@ Na fase 1 tudo fica salvo **no navegador** (`localStorage`). Não é preciso con
   - Modelo **Newton Guimarães**: escola e logo fixos (logo em `public/cabecalhos/`).
   - Modelo **Personalizado**: mesmo formato, com escola e logo editáveis.
   - Data vazia sai como `___/___/___` para o aluno preencher.
+- **Importar prova** (lista de provas): lê um PDF ou DOCX pronto e cria a prova no formato do A4. Reconhece “QUESTÃO 1”, “1)”, “1.”; valores “(0,5)”; alternativas “(a)”/“a)”; afirmações V/F “( )”; e dados do cabeçalho (disciplina, trimestre, professor, valor). PDFs em duas colunas são lidos coluna por coluna. As questões importadas ficam marcadas para revisão (a resposta correta não vem no arquivo). Limitações: `.doc` antigo não é lido no navegador (salve como .docx ou PDF); imagens e tabelas não são importadas; equações podem vir como texto simples.
+- **Formulário:** tabela de fórmulas entre o cabeçalho e as questões (1–4 colunas; uma fórmula por linha dentro da célula).
+- **Quadro de respostas:** tabela “Questão × Resposta” no final da prova (Configurações de impressão).
+- **Cards recolhíveis:** cada questão pode ser recolhida/expandida; há “Recolher todas / Expandir todas”.
 - **Título da prova:** é só o nome na lista; não é impresso e pode ficar vazio (aparece como “Sem título”).
 - **Editor** (`#/prova/:id`): três áreas — banco de questões (recolhível), cards de questão e a folha A4 ao vivo.
   - Cards: tipo, enunciado (Markdown + LaTeX com prévia), imagem (upload redimensionado ou URL), valor, alternativas com a correta marcada, afirmações V/F, linhas de resposta, resolução para o gabarito.
@@ -89,6 +93,7 @@ supabase/        migrações e Edge Function (fases 2 e 4)
 - **Armazenamento local:** as provas ficam só neste navegador. Imagens são guardadas como data URL (base64), e o `localStorage` tem cerca de 5 MB; com muitas imagens aparece um aviso de “armazenamento cheio”. Isso se resolve na fase 2, com o Supabase Storage.
 - **Rodapé ao imprimir todas as versões juntas:** o Chrome não reinicia o contador de páginas entre versões, então nesse caso o rodapé mostra só “Versão X”. Imprimindo uma versão por vez, o rodapé mostra “Versão X — página N”. Os rodapés usam *margin boxes* do `@page`, que dependem de navegador recente (Chrome/Edge 131+); em navegadores antigos o rodapé não aparece.
 - **Quebras de página no preview:** a folha ao vivo é contínua; as linhas tracejadas indicam aproximadamente onde a página termina. Com 2 colunas, a paginação real só aparece na impressão.
+- **Cabeçalhos e rodapés do navegador** (data, título, URL): a página preenche as margens do `@page`, o que faz o Chrome/Edge omiti-los. Em outros navegadores, desmarque “Cabeçalhos e rodapés” na janela de impressão.
 - **Fonte da folha:** fixa em Source Serif 4 (carregada do Google Fonts). Sem internet, cai para Georgia/Times.
 - **DOCX, banco de questões, login e IA:** os botões e painéis já existem, mas mostram “em breve” até as fases correspondentes.
 
@@ -97,5 +102,6 @@ supabase/        migrações e Edge Function (fases 2 e 4)
 - Dependências seguem a seção 2 da especificação. Versões fixadas em linhas estáveis (React 18, Vite 6, TypeScript 5, Tailwind 3, zod 3).
 - **Radix UI** (`@radix-ui/react-dialog`, `-dropdown-menu`, `-popover`, `-slot`) é a base dos componentes shadcn/ui usados (diálogo, painel lateral, menu, popover).
 - **react-hook-form ainda não é usado:** o editor tem duas superfícies que alteram o mesmo JSON ao mesmo tempo (cards e edição direta na folha). Um formulário controlado pelo próprio documento (`useState` + operações puras em `features/editor/operacoes.ts`) mantém uma única fonte da verdade sem sincronizar dois estados. A validação usa os schemas zod de `src/domain` (`validarProva`), com mensagens em português exibidas em cada card. O react-hook-form fica reservado para formulários isolados (login e painel de IA, nas fases 2 e 4).
+- **pdfjs-dist** e **mammoth** (fora da seção 2): necessários para ler PDF e DOCX no navegador na importação de provas. São carregados só quando o professor importa um arquivo (não pesam no carregamento normal).
 - Não há editor rich-text: o enunciado é um `textarea` com prévia ao vivo (decisão de projeto).
 - `zod`: a união discriminada não aceita schemas com `.refine`, então a regra “a resposta correta precisa ser uma das alternativas” é aplicada num `superRefine` no nível da prova (e também em `QuestaoObjetivaSchema`, exportado separadamente).

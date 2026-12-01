@@ -148,6 +148,15 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
           </div>
           <fieldset className="col-span-2 flex flex-wrap gap-x-4 gap-y-1">
             <legend className="mb-1 text-xs font-medium text-muted-foreground">Campos para o aluno preencher</legend>
+            <NativeSelect
+              aria-label="Quantidade de alunos"
+              className="h-7 text-xs"
+              value={c.alunos ?? 1}
+              onChange={(e) => onChange((x) => ({ ...x, alunos: e.target.value === "2" ? 2 : 1 }))}
+            >
+              <option value={1}>1 aluno</option>
+              <option value={2}>2 alunos (dupla)</option>
+            </NativeSelect>
             {(["nome", "numero"] as const).map((k) => (
               <label key={k} className="flex items-center gap-1.5 text-sm">
                 <input

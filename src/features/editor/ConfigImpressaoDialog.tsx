@@ -16,7 +16,7 @@ interface Props {
 
 export function ConfigImpressaoDialog({ aberto, onAberto, config: c, onChange }: Props) {
   const id = useId();
-  const check = (k: "incluirFolhaRespostas" | "embaralharQuestoes", rotulo: string, ajuda?: string) => (
+  const check = (k: "incluirFolhaRespostas" | "embaralharQuestoes" | "quadroRespostas", rotulo: string, ajuda?: string) => (
     <label className="flex items-start gap-2 text-sm">
       <input type="checkbox" className="mt-0.5 accent-[hsl(var(--primary))]" checked={c[k]} onChange={(e) => onChange((x) => ({ ...x, [k]: e.target.checked }))} />
       <span>
@@ -86,7 +86,8 @@ export function ConfigImpressaoDialog({ aberto, onAberto, config: c, onChange }:
           </div>
           <div className="col-span-2 space-y-2">
             {check("embaralharQuestoes", "Embaralhar a ordem das questões nas versões B, C…", "A versão A mantém sempre a ordem original.")}
-            {check("incluirFolhaRespostas", "Incluir folha de respostas", "Grade de bolinhas para as questões objetivas, em página separada.")}
+            {check("quadroRespostas", "Quadro de respostas no final da prova", "Tabela “Questão × Resposta” logo após a última questão, na mesma folha.")}
+            {check("incluirFolhaRespostas", "Folha de respostas separada", "Grade de bolinhas para as questões objetivas, em página separada.")}
           </div>
         </div>
         <p className="text-xs text-muted-foreground">

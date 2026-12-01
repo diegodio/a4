@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   CircleAlert,
   FileDown,
   FileText,
@@ -40,6 +42,8 @@ import type { AlvoTexto } from "@/features/impressao/ProvaImpressa";
 import { useEditorProva, type StatusSalvamento } from "./useEditorProva";
 import * as op from "./operacoes";
 import { PainelCabecalho } from "./PainelCabecalho";
+import { PainelFormulario } from "./PainelFormulario";
+import { novoFormulario } from "@/domain/fabrica";
 import { ListaCards } from "./ListaCards";
 import { FolhaAoVivo } from "./FolhaAoVivo";
 import { ContadorPontos } from "./ContadorPontos";
@@ -94,6 +98,8 @@ export default function EditorPage() {
   const [bancoGaveta, setBancoGaveta] = useState(false);
   const [iaAberta, setIaAberta] = useState(false);
   const [configAberta, setConfigAberta] = useState(false);
+  const [recolhidos, setRecolhidos] = useState<Set<string>>(() => new Set());
+  const expandir = useCallback((qid: string) => setRecolhidos((s) => (s.has(qid) ? new Set([...s].filter((x) => x !== qid)) : s)), []);
 
   const nVersoes = prova?.impressao.numeroVersoes ?? 1;
   const versaoAtual = Math.min(indiceVersao, nVersoes - 1);
@@ -107,7 +113,7 @@ export default function EditorPage() {
         op.atualizarQuestao(p, qid, (q) => {
           const n = fn(q);
           if (n === q) return q;
-          const { origemIA: _ia, ...resto } = n;
+          const { origemIA: _ia, importada: _imp, ...resto } = n;
           return resto as Questao;
         }),
       ),
@@ -117,7 +123,7 @@ export default function EditorPage() {
     (alvo: AlvoTexto, valor: string) =>
       atualizar((p) => {
         const n = op.editarTexto(p, alvo, valor);
-        if ("questaoId" in alvo) return op.atualizarQuestao(n, alvo.questaoId, ({ origemIA: _ia, ...q }) => q as Questao);
+        if ("questaoId" in alvo) return op.atualizarQuestao(n, alvo.questaoId, ({ origemIA: _ia, importada: _imp, ...q }) => q as Questao);
         return n;
       }),
     [atualizar],
@@ -143,11 +149,12 @@ export default function EditorPage() {
   );
   const abrirNoCard = useCallback(
     (qid: string) => {
+      expandir(qid);
       setSelecionadaId(qid);
       rolarParaCard(qid);
       requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(`#card-${qid} textarea`)?.focus());
     },
-    [rolarParaCard],
+    [rolarParaCard, expandir],
   );
 
   const adicionar = (tipo: TipoQuestao) => {
@@ -189,6 +196,17 @@ export default function EditorPage() {
     <div className="flex h-full min-w-0 flex-col">
       <div className="flex-1 space-y-3 overflow-auto p-3">
         <PainelCabecalho cabecalho={prova.cabecalho} onChange={(fn: (c: Cabecalho) => Cabecalho) => atualizar((p) => ({ ...p, cabecalho: fn(p.cabecalho) }))} />
+        <PainelFormulario formulario={prova.formulario} onChange={(fn) => atualizar((p) => ({ ...p, formulario: fn(p.formulario ?? novoFormulario()) }))} />
+        {prova.questoes.length > 1 && (
+          <div className="flex justify-end gap-1">
+            <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setRecolhidos(new Set(prova.questoes.map((q) => q.id)))}>
+              <ChevronsDownUp /> Recolher todas
+            </Button>
+            <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setRecolhidos(new Set())}>
+              <ChevronsUpDown /> Expandir todas
+            </Button>
+          </div>
+        )}
         {prova.questoes.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
             Nenhuma questão ainda. Use os botões abaixo para adicionar.
@@ -222,6 +240,15 @@ export default function EditorPage() {
               atualizar((p) => op.removerQuestao(p, qid));
             }}
             selecionar={setSelecionadaId}
+            recolhidos={recolhidos}
+            alternarRecolhido={(qid) =>
+              setRecolhidos((s) => {
+                const n = new Set(s);
+                if (n.has(qid)) n.delete(qid);
+                else n.add(qid);
+                return n;
+              })
+            }
             confirmarIA={(qid) => alterarQuestao(qid, (q) => ({ ...q }))}
           />
         )}
