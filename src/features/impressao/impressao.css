@@ -76,7 +76,7 @@
 .gab-tabela { border-collapse: collapse; font-size: 0.95em; }
 .gab-tabela caption { font-weight: 700; text-align: left; padding-bottom: 1mm; }
 .gab-tabela th, .gab-tabela td { border: 1px solid #555; padding: 1mm 3mm; text-align: center; }
-.gab-letra { font-weight: 700; text-transform: uppercase; }
+.gab-letra { font-weight: 700; }
 .gab-secao { margin-top: 7mm; }
 .gab-resolucoes { break-before: page; page-break-before: always; }
 .gab-resposta { margin: 2mm 0 0 1.4em; padding: 2mm 3mm; border-left: 2px solid #999; background: #f6f6f6; }

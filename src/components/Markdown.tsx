@@ -24,6 +24,11 @@ interface Props {
  * Markdown simples (negrito, itálico, listas) + LaTeX ($...$ e $$...$$) via KaTeX.
  * Elementos fora da lista (links, imagens, títulos, HTML cru) são reduzidos a texto.
  */
+/** `$$...$$` sozinho numa linha vira bloco (o remark-math só trata como bloco com $$ em linhas próprias). */
+export function normalizarLatex(texto: string): string {
+  return texto.replace(/^[ \t]*\$\$(.+?)\$\$[ \t]*$/gm, (_m, eq: string) => `$$\n${eq.trim()}\n$$`);
+}
+
 export const Markdown = memo(function Markdown({ texto, inline, className }: Props) {
   const Tag = inline ? "span" : "div";
   return (
@@ -35,7 +40,7 @@ export const Markdown = memo(function Markdown({ texto, inline, className }: Pro
         unwrapDisallowed
         components={inline ? componentesInline : undefined}
       >
-        {texto}
+        {normalizarLatex(texto)}
       </ReactMarkdown>
     </Tag>
   );
