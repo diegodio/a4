@@ -107,7 +107,7 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
           <tr className="cab-linha2">
             <td className="cab-periodo">{txt("periodo", "Período")}</td>
             <td className="cab-avaliacao">AVALIAÇÃO DE {txt("disciplina", "Disciplina")}</td>
-            <td className="cab-prof">{c.professora ? "Prof.ª" : "Prof."}: {txt("professor", "Professor")}</td>
+            <td className="cab-prof">{c.professora ? "Prof.ª" : "Prof."} {txt("professor", "Professor")}</td>
           </tr>
         </tbody>
       </table>
