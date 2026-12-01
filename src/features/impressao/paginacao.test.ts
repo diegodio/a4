@@ -37,3 +37,31 @@ describe("quadro no pé de uma página específica", () => {
     expect(blocosAtePagina(200, Array(30).fill(100), 2, 1, 200, P)).toBe(12);
   });
 });
+
+describe("paginar (folha ao vivo em páginas)", () => {
+  const P = 1000;
+  it("1 coluna", async () => {
+    const { paginar } = await import("./paginacao");
+    const ps = paginar(200, [300, 300, 300, 300], 1, undefined, P);
+    expect(ps.map((p) => [p.de, p.ate, p.usado])).toEqual([
+      [0, 2, 600],
+      [2, 4, 600],
+    ]);
+  });
+  it("reserva para o quadro no pé da página 1", async () => {
+    const { paginar } = await import("./paginacao");
+    const ps = paginar(200, [300, 300, 300], 1, { naPagina: 1, altura: 300 }, P);
+    expect(ps.map((p) => [p.de, p.ate])).toEqual([
+      [0, 1],
+      [1, 3],
+    ]);
+  });
+  it("2 colunas: páginas cheias e última balanceada", async () => {
+    const { paginar } = await import("./paginacao");
+    const ps = paginar(200, Array(18).fill(100), 2, undefined, P);
+    expect(ps).toHaveLength(2);
+    expect(ps[0]).toMatchObject({ de: 0, ate: 16, balanceada: false });
+    expect(ps[1]).toMatchObject({ de: 16, ate: 18, balanceada: true });
+    expect(ps[1].usado).toBeCloseTo(100, 0);
+  });
+});
