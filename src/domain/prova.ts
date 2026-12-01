@@ -69,7 +69,7 @@ export const CabecalhoSchema = z.object({
   escola: z.string().default(""),
   logoUrl: z.string().url().optional(),
   professor: z.string().default(""),
-  /** Imprime "Profa:" em vez de "Prof:". */
+  /** Imprime "Prof.ª" em vez de "Prof.". */
   professora: z.boolean().default(false),
   disciplina: z.string().default(""),
   turma: z.string().default(""),

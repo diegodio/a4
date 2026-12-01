@@ -98,7 +98,7 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
                 checked={c.professora ?? false}
                 onChange={(e) => onChange((x) => ({ ...x, professora: e.target.checked }))}
               />
-              Imprimir “Profa:” em vez de “Prof:”
+              Professora (imprime “Prof.ª” em vez de “Prof.”)
             </label>
           </div>
           {texto("disciplina", "Disciplina", "sai como “AVALIAÇÃO DE …”")}
