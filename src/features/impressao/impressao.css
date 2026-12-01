@@ -11,6 +11,7 @@
   font-size: var(--folha-fonte);
   line-height: 1.4;
   color-scheme: light;
+  position: relative;
 }
 .folha *, .folha *::before, .folha *::after { box-sizing: border-box; }
 .folha p { margin: 0 0 0.4em; }
@@ -62,7 +63,8 @@
 .formulario-tabela td { border: 1px solid #000; padding: 1.2mm 2mm; text-align: center; vertical-align: middle; }
 
 /* Quadro de respostas */
-.quadro { margin-top: 6mm; break-inside: avoid; page-break-inside: avoid; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
+.quadro-espaco { break-inside: auto; }
+.quadro { margin-top: 0; break-inside: avoid; page-break-inside: avoid; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
 .quadro-titulo { text-align: center; font-weight: 700; margin-bottom: 1mm; }
 .quadro-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 2mm; }
 .quadro-tabela th, .quadro-tabela td { border: 1px solid #000; text-align: center; padding: 1mm; }
@@ -78,6 +80,9 @@
 .folha-numero { font-weight: 700; min-width: 1.4em; }
 .folha-enunciado-texto { flex: 1; min-width: 0; }
 .folha-valor { font-size: 0.82em; color: #444; white-space: nowrap; }
+/* valor logo após o número: "1. (0,5) Enunciado…" com o 1º parágrafo na mesma linha */
+.folha-valor-antes { font-weight: 600; white-space: nowrap; }
+.valor-antes > div, .valor-antes > div > .md, .valor-antes .md > p:first-child { display: inline; }
 .folha-figura { margin: 2mm 0; text-align: center; break-inside: avoid; }
 .folha-figura img { display: inline-block; max-width: 100%; height: auto; }
 .folha-figura figcaption { font-size: 0.85em; color: #444; margin-top: 1mm; }

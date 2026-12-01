@@ -38,7 +38,8 @@ Na fase 1 tudo fica salvo **no navegador** (`localStorage`). Não é preciso con
   - Data vazia sai como `___/___/___` para o aluno preencher.
 - **Importar prova** (lista de provas): lê um PDF ou DOCX pronto e cria a prova no formato do A4. Reconhece “QUESTÃO 1”, “1)”, “1.”; valores “(0,5)”; alternativas “(a)”/“a)”; afirmações V/F “( )”; e dados do cabeçalho (disciplina, trimestre, professor, valor). PDFs em duas colunas são lidos coluna por coluna. As questões importadas ficam marcadas para revisão (a resposta correta não vem no arquivo). Limitações: `.doc` antigo não é lido no navegador (salve como .docx ou PDF); imagens e tabelas não são importadas; equações podem vir como texto simples.
 - **Formulário:** tabela de fórmulas entre o cabeçalho e as questões (1–4 colunas; uma fórmula por linha dentro da célula).
-- **Quadro de respostas:** tabela “Questão × Resposta” no final da prova (Configurações de impressão).
+- **Quadro de respostas:** tabela “Questão × Resposta” (opção logo abaixo do Formulário). Fica sempre no pé da última página: o app simula a paginação (A4, 267 mm úteis, questões sem quebra, 1 ou 2 colunas) e insere um espaço em branco entre a última questão e o quadro; se não couber, ele vai para o pé da página seguinte.
+- **Valor da questão** (Configurações de impressão): “(0,5 pontos)” ou “(0,5)”, à direita do enunciado ou logo após o número (“1. (0,5) …”).
 - **Cards recolhíveis:** cada questão pode ser recolhida/expandida; há “Recolher todas / Expandir todas”.
 - **Título da prova:** é só o nome na lista; não é impresso e pode ficar vazio (aparece como “Sem título”).
 - **Editor** (`#/prova/:id`): três áreas — banco de questões (recolhível), cards de questão e a folha A4 ao vivo.

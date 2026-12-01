@@ -16,7 +16,7 @@ interface Props {
 
 export function ConfigImpressaoDialog({ aberto, onAberto, config: c, onChange }: Props) {
   const id = useId();
-  const check = (k: "incluirFolhaRespostas" | "embaralharQuestoes" | "quadroRespostas", rotulo: string, ajuda?: string) => (
+  const check = (k: "incluirFolhaRespostas" | "embaralharQuestoes", rotulo: string, ajuda?: string) => (
     <label className="flex items-start gap-2 text-sm">
       <input type="checkbox" className="mt-0.5 accent-[hsl(var(--primary))]" checked={c[k]} onChange={(e) => onChange((x) => ({ ...x, [k]: e.target.checked }))} />
       <span>
@@ -84,9 +84,32 @@ export function ConfigImpressaoDialog({ aberto, onAberto, config: c, onChange }:
               </Button>
             </div>
           </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}-fmtvalor`}>Valor da questão</Label>
+            <NativeSelect
+              id={`${id}-fmtvalor`}
+              className="w-full"
+              value={c.formatoValor ?? "extenso"}
+              onChange={(e) => onChange((x) => ({ ...x, formatoValor: e.target.value === "curto" ? "curto" : "extenso" }))}
+            >
+              <option value="extenso">(0,5 pontos)</option>
+              <option value="curto">(0,5)</option>
+            </NativeSelect>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}-posvalor`}>Posição do valor</Label>
+            <NativeSelect
+              id={`${id}-posvalor`}
+              className="w-full"
+              value={c.posicaoValor ?? "direita"}
+              onChange={(e) => onChange((x) => ({ ...x, posicaoValor: e.target.value === "antes" ? "antes" : "direita" }))}
+            >
+              <option value="direita">À direita do enunciado</option>
+              <option value="antes">Após o número: “1. (0,5) …”</option>
+            </NativeSelect>
+          </div>
           <div className="col-span-2 space-y-2">
             {check("embaralharQuestoes", "Embaralhar a ordem das questões nas versões B, C…", "A versão A mantém sempre a ordem original.")}
-            {check("quadroRespostas", "Quadro de respostas no final da prova", "Tabela “Questão × Resposta” logo após a última questão, na mesma folha.")}
             {check("incluirFolhaRespostas", "Folha de respostas separada", "Grade de bolinhas para as questões objetivas, em página separada.")}
           </div>
         </div>

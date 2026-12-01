@@ -87,6 +87,8 @@ export function novaProva(titulo = "Nova prova"): Prova {
       tamanhoFonte: 11,
       incluirFolhaRespostas: false,
       quadroRespostas: false,
+      formatoValor: "extenso",
+      posicaoValor: "direita",
       numeroVersoes: 1,
       embaralharQuestoes: false,
       semente: Math.floor(Math.random() * 1e9),

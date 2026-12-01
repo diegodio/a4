@@ -14,6 +14,8 @@ export async function aguardarRecursos(raiz: HTMLElement | null) {
   await document.fonts.ready;
   const imgs = Array.from(raiz?.querySelectorAll("img") ?? []);
   await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
+  // dá tempo de recalcular o espaço do quadro de respostas depois das fontes/imagens
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 
 /**

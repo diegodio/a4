@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { alturaUsadaUltimaPagina, espacoAntesDoQuadro } from "./paginacao";
 import type { Cabecalho, Prova, Questao } from "@/domain/prova";
 import type { VersaoProva } from "@/domain/versoes";
 import { letraAlternativa } from "@/domain/letras";
@@ -128,13 +129,35 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
   );
 }
 
-export function QuestaoImpressa({ questao: q, numero, interacao }: { questao: Questao; numero: number; interacao?: InteracaoFolha }) {
+export interface EstiloValor {
+  formato: "extenso" | "curto";
+  posicao: "direita" | "antes";
+}
+
+export function textoValor(v: number, formato: EstiloValor["formato"]) {
+  return formato === "curto" ? `(${fmtNumero(v)})` : `(${pts(v)})`;
+}
+
+export function QuestaoImpressa({
+  questao: q,
+  numero,
+  interacao,
+  estiloValor = { formato: "extenso", posicao: "direita" },
+}: {
+  questao: Questao;
+  numero: number;
+  interacao?: InteracaoFolha;
+  estiloValor?: EstiloValor;
+}) {
   const ed = interacao?.editavel ?? false;
+  const antes = estiloValor.posicao === "antes";
+  const valor = textoValor(q.valor, estiloValor.formato);
   return (
     <div className="folha-questao-corpo">
       <div className="folha-enunciado">
         <span className="folha-numero">{numero}.</span>
-        <div className="folha-enunciado-texto">
+        <div className={antes ? "folha-enunciado-texto valor-antes" : "folha-enunciado-texto"}>
+          {antes && <span className="folha-valor-antes">{valor} </span>}
           <TextoEditavel
             valor={q.enunciado}
             editavel={ed}
@@ -143,7 +166,7 @@ export function QuestaoImpressa({ questao: q, numero, interacao }: { questao: Qu
             onSalvar={(v) => interacao?.editarTexto({ tipo: "enunciado", questaoId: q.id }, v)}
           />
         </div>
-        <span className="folha-valor">({pts(q.valor)})</span>
+        {!antes && <span className="folha-valor">{valor}</span>}
       </div>
       {q.imagem?.url && (
         <figure className="folha-figura">
@@ -312,13 +335,58 @@ export function FolhaRespostas({ prova, versao }: { prova: Prova; versao: Versao
   );
 }
 
+/**
+ * Mede a folha e devolve o espaço (px) antes do quadro de respostas, para que ele fique
+ * no pé da última página. Recalcula quando o conteúdo muda de tamanho.
+ */
+function useEspacoQuadro(ref: React.RefObject<HTMLElement | null>, ativo: boolean, colunas: 1 | 2) {
+  const [espaco, setEspaco] = useState(0);
+  useLayoutEffect(() => {
+    const art = ref.current;
+    if (!ativo || !art) return;
+    const medir = () => {
+      const questoes = art.querySelector<HTMLElement>(":scope > .folha-questoes");
+      const quadro = art.querySelector<HTMLElement>(":scope > .quadro");
+      if (!questoes || !quadro) return;
+      const padTopo = parseFloat(getComputedStyle(art).paddingTop) || 0;
+      const inicio = questoes.offsetTop - padTopo;
+      const blocos = Array.from(questoes.children).map((el) => {
+        const h = (el as HTMLElement).offsetHeight;
+        return h + (parseFloat(getComputedStyle(el).marginBottom) || 0);
+      });
+      const usado = alturaUsadaUltimaPagina(inicio, blocos, colunas);
+      const novo = Math.round(espacoAntesDoQuadro(usado, quadro.offsetHeight));
+      setEspaco((e) => (Math.abs(e - novo) > 1 ? novo : e));
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    const questoes = art.querySelector(":scope > .folha-questoes");
+    const cab = art.querySelector(":scope > .folha-cabecalho");
+    if (questoes) ro.observe(questoes);
+    if (cab) ro.observe(cab);
+    void document.fonts.ready.then(medir);
+    return () => ro.disconnect();
+  });
+  return ativo ? espaco : 0;
+}
+
 /** A prova de uma versão, como sai no papel. Usada no preview e na rota de impressão. */
 export function ProvaImpressa({ prova, versao, interacao, folhaRespostas }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const comQuadro = !!prova.impressao.quadroRespostas;
+  const espacoQuadro = useEspacoQuadro(ref, comQuadro, prova.impressao.colunas === 2 ? 2 : 1);
   const estilo = { "--folha-fonte": `${prova.impressao.tamanhoFonte}pt` } as CSSProperties;
   const lista = (
     <div className={prova.impressao.colunas === 2 ? "folha-questoes folha-colunas-2" : "folha-questoes"}>
       {versao.questoes.map(({ questao, numero }) => {
-        const conteudo = <QuestaoImpressa questao={questao} numero={numero} interacao={interacao} />;
+        const conteudo = (
+          <QuestaoImpressa
+            questao={questao}
+            numero={numero}
+            interacao={interacao}
+            estiloValor={{ formato: prova.impressao.formatoValor ?? "extenso", posicao: prova.impressao.posicaoValor ?? "direita" }}
+          />
+        );
         return interacao?.envolverQuestao ? (
           <div key={questao.id} className="folha-questao">
             {interacao.envolverQuestao(questao, numero, conteudo)}
@@ -333,11 +401,12 @@ export function ProvaImpressa({ prova, versao, interacao, folhaRespostas }: Prop
   );
   const incluirFolha = folhaRespostas ?? prova.impressao.incluirFolhaRespostas;
   return (
-    <article className="folha" style={estilo}>
+    <article ref={ref} className="folha" style={estilo}>
       <CabecalhoImpresso prova={prova} versao={versao} interacao={interacao} />
       <FormularioImpresso prova={prova} />
       {interacao?.envolverLista ? interacao.envolverLista(lista) : lista}
-      {prova.impressao.quadroRespostas && <QuadroRespostas versao={versao} />}
+      {comQuadro && <div className="quadro-espaco" style={{ height: espacoQuadro }} aria-hidden />}
+      {comQuadro && <QuadroRespostas versao={versao} />}
       {incluirFolha && <FolhaRespostas prova={prova} versao={versao} />}
     </article>
   );

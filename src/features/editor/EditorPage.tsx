@@ -43,6 +43,7 @@ import { useEditorProva, type StatusSalvamento } from "./useEditorProva";
 import * as op from "./operacoes";
 import { PainelCabecalho } from "./PainelCabecalho";
 import { PainelFormulario } from "./PainelFormulario";
+import { PainelQuadro } from "./PainelQuadro";
 import { novoFormulario } from "@/domain/fabrica";
 import { ListaCards } from "./ListaCards";
 import { FolhaAoVivo } from "./FolhaAoVivo";
@@ -197,6 +198,10 @@ export default function EditorPage() {
       <div className="flex-1 space-y-3 overflow-auto p-3">
         <PainelCabecalho cabecalho={prova.cabecalho} onChange={(fn: (c: Cabecalho) => Cabecalho) => atualizar((p) => ({ ...p, cabecalho: fn(p.cabecalho) }))} />
         <PainelFormulario formulario={prova.formulario} onChange={(fn) => atualizar((p) => ({ ...p, formulario: fn(p.formulario ?? novoFormulario()) }))} />
+        <PainelQuadro
+          ativo={!!prova.impressao.quadroRespostas}
+          onChange={(v) => atualizar((p) => ({ ...p, impressao: { ...p.impressao, quadroRespostas: v } }))}
+        />
         {prova.questoes.length > 1 && (
           <div className="flex justify-end gap-1">
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setRecolhidos(new Set(prova.questoes.map((q) => q.id)))}>
