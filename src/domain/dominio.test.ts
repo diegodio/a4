@@ -193,3 +193,29 @@ describe("fábrica e migração", () => {
     expect(ProvaSchema.safeParse(p).success).toBe(true);
   });
 });
+
+describe("cabeçalho e título", () => {
+  it("título vazio não impede a exportação", () => {
+    const p = provaExemplo();
+    p.titulo = "";
+    expect(validarProva(p).valida).toBe(true);
+    expect(ProvaSchema.safeParse(p).success).toBe(true);
+  });
+
+  it("prova antiga sem modelo de cabeçalho vira 'personalizado'", () => {
+    const p = provaExemplo();
+    const { modelo: _m, ...semModelo } = p.cabecalho;
+    const migrada = migrarProva(JSON.parse(JSON.stringify({ ...p, cabecalho: semModelo })));
+    expect(migrada.cabecalho.modelo).toBe("personalizado");
+  });
+
+  it("preset Newton fixa escola e logo; personalizado usa os campos", async () => {
+    const { resolverCabecalho } = await import("./cabecalhos");
+    const p = provaExemplo();
+    expect(resolverCabecalho({ ...p.cabecalho, modelo: "newton", escola: "X" })).toMatchObject({
+      escola: "COLÉGIO ESTADUAL CÍVICO-MILITAR PROF. NEWTON GUIMARÃES",
+      fixo: true,
+    });
+    expect(resolverCabecalho({ ...p.cabecalho, modelo: "personalizado", escola: "Escola Y" })).toMatchObject({ escola: "Escola Y", fixo: false });
+  });
+});

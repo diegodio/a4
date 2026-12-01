@@ -1,6 +1,9 @@
 import { useId, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { Cabecalho } from "@/domain/prova";
+import { MODELOS_CABECALHO, type Cabecalho, type ModeloCabecalho } from "@/domain/prova";
+import { PRESETS_CABECALHO, resolverCabecalho } from "@/domain/cabecalhos";
+import { NativeSelect } from "@/components/ui/select";
+import { urlLogo } from "@/features/impressao/ProvaImpressa";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +29,7 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
       /* preferência visual: ignora */
     }
   };
+  const cab = resolverCabecalho(c);
   const texto = (campo: "escola" | "professor" | "disciplina" | "turma" | "periodo", rotulo: string, ph?: string) => (
     <div className="space-y-1">
       <Label htmlFor={`${id}-${campo}`}>{rotulo}</Label>
@@ -44,26 +48,53 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
       >
         {aberto ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         Cabeçalho
-        {!aberto && <span className="ml-2 truncate text-xs font-normal text-muted-foreground">{[c.escola, c.disciplina, c.turma].filter(Boolean).join(" · ")}</span>}
+        {!aberto && <span className="ml-2 truncate text-xs font-normal text-muted-foreground">{[PRESETS_CABECALHO[c.modelo ?? "personalizado"]?.nome, c.disciplina, c.turma].filter(Boolean).join(" · ")}</span>}
       </button>
       {aberto && (
         <div id={`${id}-corpo`} className="grid grid-cols-2 gap-x-3 gap-y-2 border-t p-3">
-          <div className="col-span-2">{texto("escola", "Escola")}</div>
           <div className="col-span-2 space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">Logo</span>
-            <CampoImagem
-              rotulo="Logo"
-              completo={false}
-              imagem={c.logoUrl ? { url: c.logoUrl, larguraPct: 100 } : undefined}
-              onChange={(img) => onChange((x) => ({ ...x, logoUrl: img?.url }))}
-            />
+            <Label htmlFor={`${id}-modelo`}>Modelo de cabeçalho</Label>
+            <NativeSelect
+              id={`${id}-modelo`}
+              className="w-full"
+              value={c.modelo ?? "personalizado"}
+              onChange={(e) => onChange((x) => ({ ...x, modelo: e.target.value as ModeloCabecalho }))}
+            >
+              {MODELOS_CABECALHO.map((m) => (
+                <option key={m} value={m}>
+                  {PRESETS_CABECALHO[m].nome}
+                </option>
+              ))}
+            </NativeSelect>
           </div>
+          {cab.fixo ? (
+            <div className="col-span-2 flex items-center gap-3 rounded-md border bg-background p-2">
+              {cab.logo && <img src={urlLogo(cab.logo)} alt="" className="h-12 w-12 shrink-0 object-contain" />}
+              <div className="min-w-0">
+                <div className="text-sm font-medium">{cab.escola}</div>
+                <div className="text-xs text-muted-foreground">Escola e logo fixos deste modelo. Para outra escola, escolha “Personalizado”.</div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="col-span-2">{texto("escola", "Escola")}</div>
+              <div className="col-span-2 space-y-1">
+                <span className="text-xs font-medium text-muted-foreground">Logo</span>
+                <CampoImagem
+                  rotulo="Logo"
+                  completo={false}
+                  imagem={c.logoUrl ? { url: c.logoUrl, larguraPct: 100 } : undefined}
+                  onChange={(img) => onChange((x) => ({ ...x, logoUrl: img?.url }))}
+                />
+              </div>
+            </>
+          )}
           {texto("professor", "Professor(a)")}
-          {texto("disciplina", "Disciplina")}
-          {texto("turma", "Turma")}
+          {texto("disciplina", "Disciplina", "sai como “AVALIAÇÃO DE …”")}
+          {texto("turma", "Série")}
           {texto("periodo", "Período", "ex.: 1º Trimestre")}
           <div className="space-y-1">
-            <Label htmlFor={`${id}-data`}>Data</Label>
+            <Label htmlFor={`${id}-data`}>Data (vazio = ___/___/___)</Label>
             <Input id={`${id}-data`} type="date" value={c.data} onChange={(e) => onChange((x) => ({ ...x, data: e.target.value }))} />
           </div>
           <div className="space-y-1">
@@ -78,7 +109,7 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
           </div>
           <fieldset className="col-span-2 flex flex-wrap gap-x-4 gap-y-1">
             <legend className="mb-1 text-xs font-medium text-muted-foreground">Campos para o aluno preencher</legend>
-            {(["nome", "numero", "turma"] as const).map((k) => (
+            {(["nome", "numero"] as const).map((k) => (
               <label key={k} className="flex items-center gap-1.5 text-sm">
                 <input
                   type="checkbox"
@@ -86,7 +117,7 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
                   checked={c.camposAluno[k]}
                   onChange={(e) => onChange((x) => ({ ...x, camposAluno: { ...x.camposAluno, [k]: e.target.checked } }))}
                 />
-                {k === "nome" ? "Nome" : k === "numero" ? "Número" : "Turma"}
+                {k === "nome" ? "Aluno" : "Número"}
               </label>
             ))}
           </fieldset>

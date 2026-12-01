@@ -4,6 +4,7 @@ import { gerarGabarito } from "@/domain/gabarito";
 import { fmtNumero } from "@/domain/formato";
 import { NOMES_TIPO } from "@/domain/prova";
 import { somaValores } from "@/domain/pontos";
+import { resolverCabecalho } from "@/domain/cabecalhos";
 import { Markdown } from "@/components/Markdown";
 import { QuestaoImpressa } from "./ProvaImpressa";
 import "./impressao.css";
@@ -17,8 +18,8 @@ export function GabaritoImpresso({ prova, versoes }: { prova: Prova; versoes: Ve
   return (
     <article className="folha folha-gabarito" style={{ "--folha-fonte": `${prova.impressao.tamanhoFonte}pt` } as React.CSSProperties}>
       <header className="folha-cabecalho">
-        <div className="folha-escola">{prova.cabecalho.escola}</div>
-        <h1 className="folha-titulo">Gabarito — {prova.titulo}</h1>
+        <div className="folha-escola">{resolverCabecalho(prova.cabecalho).escola}</div>
+        <h1 className="folha-titulo">Gabarito{prova.titulo.trim() ? ` — ${prova.titulo}` : ""}</h1>
         <div className="folha-cab-grade">
           {prova.cabecalho.disciplina && <div>Disciplina: {prova.cabecalho.disciplina}</div>}
           {prova.cabecalho.turma && <div>Turma: {prova.cabecalho.turma}</div>}

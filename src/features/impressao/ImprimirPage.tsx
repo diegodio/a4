@@ -70,7 +70,7 @@ export default function ImprimirPage() {
   }, [auto, prova, bloqueado]);
 
   useEffect(() => {
-    if (prova) document.title = `${modo === "gabarito" ? "Gabarito" : "Prova"} — ${prova.titulo} · A4`;
+    if (prova) document.title = `${modo === "gabarito" ? "Gabarito" : "Prova"} — ${prova.titulo.trim() || "Sem título"} · A4`;
     return () => {
       document.title = "A4";
     };
@@ -103,7 +103,7 @@ export default function ImprimirPage() {
             <ArrowLeft /> Editor
           </Link>
         </Button>
-        <span className="text-sm font-medium">{prova.titulo}</span>
+        <span className="text-sm font-medium">{prova.titulo.trim() || "Sem título"}</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <label className="text-xs text-muted-foreground" htmlFor="imp-modo">
             Conteúdo

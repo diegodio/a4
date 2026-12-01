@@ -32,6 +32,11 @@ Na fase 1 tudo fica salvo **no navegador** (`localStorage`). Não é preciso con
 ## Como usar (resumo)
 
 - **Lista** (`#/`): criar, buscar, duplicar e apagar provas.
+- **Cabeçalho:** sempre no formato do Colégio Newton Guimarães (tabela com logo, escola, Aluno/Nº, Data/Valor/Série, Nota, período, “AVALIAÇÃO DE <disciplina>” e Prof.).
+  - Modelo **Newton Guimarães**: escola e logo fixos (logo em `public/cabecalhos/`).
+  - Modelo **Personalizado**: mesmo formato, com escola e logo editáveis.
+  - Data vazia sai como `___/___/___` para o aluno preencher.
+- **Título da prova:** é só o nome na lista; não é impresso e pode ficar vazio (aparece como “Sem título”).
 - **Editor** (`#/prova/:id`): três áreas — banco de questões (recolhível), cards de questão e a folha A4 ao vivo.
   - Cards: tipo, enunciado (Markdown + LaTeX com prévia), imagem (upload redimensionado ou URL), valor, alternativas com a correta marcada, afirmações V/F, linhas de resposta, resolução para o gabarito.
   - Reordenar: arrastar pela alça (mouse ou teclado: espaço + setas) ou botões ↑ ↓.

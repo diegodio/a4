@@ -3,6 +3,7 @@ import type { Cabecalho, Prova, Questao } from "@/domain/prova";
 import type { VersaoProva } from "@/domain/versoes";
 import { letraAlternativa } from "@/domain/letras";
 import { fmtData, fmtNumero } from "@/domain/formato";
+import { resolverCabecalho } from "@/domain/cabecalhos";
 import { TextoEditavel } from "./TextoEditavel";
 import "./impressao.css";
 
@@ -37,16 +38,19 @@ function pts(v: number) {
   return `${fmtNumero(v)} ${v === 1 ? "ponto" : "pontos"}`;
 }
 
-function CampoInfo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-  return (
-    <div className="folha-info">
-      <span className="folha-info-rotulo">{rotulo}:</span> {children}
-    </div>
-  );
+/** Resolve o caminho do logo: presets ficam em public/ (relativos à base do app). */
+export function urlLogo(logo: string | undefined): string | undefined {
+  if (!logo) return undefined;
+  return /^(https?:|data:|blob:)/.test(logo) ? logo : `${import.meta.env.BASE_URL}${logo}`;
 }
 
+/**
+ * Cabeçalho no formato do Colégio Newton Guimarães (tabela 3 × 2), usado por todos os modelos.
+ * No modelo "newton" a escola e o logo são fixos; no "personalizado" vêm dos campos.
+ */
 function CabecalhoImpresso({ prova, versao, interacao }: Props) {
   const c: Cabecalho = prova.cabecalho;
+  const cab = resolverCabecalho(c);
   const ed = interacao?.editavel ?? false;
   const txt = (campo: CampoCabecalhoTexto, rotulo: string) => (
     <TextoEditavel
@@ -59,54 +63,54 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
     />
   );
   const multiplas = prova.impressao.numeroVersoes > 1;
+  const logo = urlLogo(cab.logo);
   return (
     <header className="folha-cabecalho">
-      <div className="folha-cab-topo">
-        {c.logoUrl && <img className="folha-logo" src={c.logoUrl} alt="Logo da escola" />}
-        <div className="folha-cab-titulos">
-          <div className="folha-escola">{txt("escola", "Escola")}</div>
-          <h1 className="folha-titulo">
-            <TextoEditavel
-              inline
-              valor={prova.titulo}
-              editavel={ed}
-              rotulo="Título da prova"
-              onSalvar={(v) => interacao?.editarTexto({ tipo: "titulo" }, v)}
-            />
-          </h1>
-        </div>
-        {multiplas && <div className="folha-versao">Versão {versao.letra}</div>}
-      </div>
-      <div className="folha-cab-grade">
-        {(ed || c.professor) && <CampoInfo rotulo="Professor(a)">{txt("professor", "Professor")}</CampoInfo>}
-        {(ed || c.disciplina) && <CampoInfo rotulo="Disciplina">{txt("disciplina", "Disciplina")}</CampoInfo>}
-        {(ed || c.turma) && <CampoInfo rotulo="Turma">{txt("turma", "Turma")}</CampoInfo>}
-        {c.data && <CampoInfo rotulo="Data">{fmtData(c.data)}</CampoInfo>}
-        {(ed || c.periodo) && <CampoInfo rotulo="Período">{txt("periodo", "Período")}</CampoInfo>}
-        {c.valorTotal !== undefined && <CampoInfo rotulo="Valor">{pts(c.valorTotal)}</CampoInfo>}
-      </div>
-      {(c.camposAluno.nome || c.camposAluno.numero || c.camposAluno.turma) && (
-        <div className="folha-aluno">
-          {c.camposAluno.nome && (
-            <div className="folha-aluno-campo folha-aluno-nome">
-              Nome: <span className="folha-linha" />
-            </div>
-          )}
-          {c.camposAluno.numero && (
-            <div className="folha-aluno-campo folha-aluno-curto">
-              Nº: <span className="folha-linha" />
-            </div>
-          )}
-          {c.camposAluno.turma && (
-            <div className="folha-aluno-campo folha-aluno-curto">
-              Turma: <span className="folha-linha" />
-            </div>
-          )}
-          <div className="folha-aluno-campo folha-aluno-curto">
-            Nota: <span className="folha-linha" />
-          </div>
-        </div>
-      )}
+      <table className="cab-tabela">
+        <colgroup>
+          <col className="cab-col-lado" />
+          <col />
+          <col className="cab-col-lado" />
+        </colgroup>
+        <tbody>
+          <tr className="cab-linha1">
+            <td className="cab-logo">{logo && <img src={logo} alt="Logo da escola" />}</td>
+            <td className="cab-centro">
+              <div className="cab-escola">{cab.fixo ? cab.escola : txt("escola", "Escola")}</div>
+              {(c.camposAluno.nome || c.camposAluno.numero) && (
+                <div className="cab-aluno">
+                  {c.camposAluno.nome && (
+                    <>
+                      <span>Aluno:</span>
+                      <span className="folha-linha" />
+                    </>
+                  )}
+                  {c.camposAluno.numero && (
+                    <>
+                      <span>Nº.</span>
+                      <span className="folha-linha cab-linha-curta" />
+                    </>
+                  )}
+                </div>
+              )}
+              <div className="cab-dados">
+                <span>Data {c.data ? fmtData(c.data) : "___/___/___"}</span>
+                <span>Valor: {c.valorTotal !== undefined ? fmtNumero(c.valorTotal) : ""}</span>
+                <span>Série: {txt("turma", "Série")}</span>
+              </div>
+            </td>
+            <td className="cab-nota">
+              <div className="cab-nota-rotulo">Nota</div>
+              {multiplas && <div className="cab-versao">Versão {versao.letra}</div>}
+            </td>
+          </tr>
+          <tr className="cab-linha2">
+            <td className="cab-periodo">{txt("periodo", "Período")}</td>
+            <td className="cab-avaliacao">AVALIAÇÃO DE {txt("disciplina", "Disciplina")}</td>
+            <td className="cab-prof">Prof: {txt("professor", "Professor")}</td>
+          </tr>
+        </tbody>
+      </table>
       {(ed || c.instrucoes.trim()) && (
         <div className="folha-instrucoes">
           <TextoEditavel

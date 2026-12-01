@@ -63,6 +63,7 @@ export function novaProva(titulo = "Nova prova"): Prova {
     versaoSchema: 1,
     titulo,
     cabecalho: {
+      modelo: "newton",
       escola: "",
       professor: "",
       disciplina: "",

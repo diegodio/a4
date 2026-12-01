@@ -100,17 +100,17 @@ export default function ListaProvasPage() {
             {filtradas.map((p) => (
               <li key={p.id} className="flex items-center gap-3 px-4 py-3">
                 <Link to={`/prova/${p.id}`} className="min-w-0 flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <div className="truncate font-medium">{p.titulo}</div>
+                  <div className="truncate font-medium">{p.titulo.trim() || "Sem título"}</div>
                   <div className="truncate text-xs text-muted-foreground">
                     {[p.disciplina, p.turma, `${p.numQuestoes} ${p.numQuestoes === 1 ? "questão" : "questões"}`, `editada ${quando(p.atualizadoEm)}`]
                       .filter(Boolean)
                       .join(" · ")}
                   </div>
                 </Link>
-                <Button variant="ghost" size="icon" aria-label={`Duplicar ${p.titulo}`} title="Duplicar" onClick={() => duplicar.mutate(p.id)}>
+                <Button variant="ghost" size="icon" aria-label={`Duplicar ${p.titulo || "prova sem título"}`} title="Duplicar" onClick={() => duplicar.mutate(p.id)}>
                   <Copy />
                 </Button>
-                <Button variant="ghost" size="icon" aria-label={`Apagar ${p.titulo}`} title="Apagar" onClick={() => setParaApagar(p)}>
+                <Button variant="ghost" size="icon" aria-label={`Apagar ${p.titulo || "prova sem título"}`} title="Apagar" onClick={() => setParaApagar(p)}>
                   <Trash2 />
                 </Button>
               </li>
@@ -122,7 +122,7 @@ export default function ListaProvasPage() {
       <Dialog open={!!paraApagar} onOpenChange={(o) => !o && setParaApagar(null)}>
         <DialogContent>
           <DialogTitle>Apagar prova?</DialogTitle>
-          <DialogDescription>“{paraApagar?.titulo}” será apagada deste navegador. Isso não pode ser desfeito.</DialogDescription>
+          <DialogDescription>“{paraApagar?.titulo.trim() || "Sem título"}” será apagada deste navegador. Isso não pode ser desfeito.</DialogDescription>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setParaApagar(null)}>
               Cancelar
