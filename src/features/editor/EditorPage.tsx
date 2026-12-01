@@ -264,6 +264,8 @@ export default function EditorPage() {
         <span className="text-muted-foreground">·</span>
         <Input
           aria-label="Título da prova"
+          placeholder="Sem título"
+          title="Nome da prova na sua lista (não é impresso)"
           className="h-8 w-56 min-w-0 flex-shrink border-transparent bg-transparent font-medium hover:border-input focus-visible:border-input lg:w-72"
           value={prova.titulo}
           onChange={(e) => atualizar((p) => ({ ...p, titulo: e.target.value }))}

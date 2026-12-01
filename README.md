@@ -32,15 +32,22 @@ Na fase 1 tudo fica salvo **no navegador** (`localStorage`). Não é preciso con
 ## Como usar (resumo)
 
 - **Lista** (`#/`): criar, buscar, duplicar e apagar provas.
+- **Cabeçalho:** sempre no formato do Colégio Newton Guimarães (tabela com logo, escola, Aluno/Nº, Data/Valor/Série, Nota, período, “AVALIAÇÃO DE <disciplina>” e Prof.).
+  - Modelo **Newton Guimarães**: escola e logo fixos (logo em `public/cabecalhos/`).
+  - Modelo **Personalizado**: mesmo formato, com escola e logo editáveis.
+  - Data vazia sai como `___/___/___` para o aluno preencher.
+- **Título da prova:** é só o nome na lista; não é impresso e pode ficar vazio (aparece como “Sem título”).
 - **Editor** (`#/prova/:id`): três áreas — banco de questões (recolhível), cards de questão e a folha A4 ao vivo.
   - Cards: tipo, enunciado (Markdown + LaTeX com prévia), imagem (upload redimensionado ou URL), valor, alternativas com a correta marcada, afirmações V/F, linhas de resposta, resolução para o gabarito.
   - Reordenar: arrastar pela alça (mouse ou teclado: espaço + setas) ou botões ↑ ↓.
-  - Folha ao vivo: clique seleciona a questão (e o card); **duplo clique** (ou F2) edita o texto ali mesmo, mostrando o LaTeX cru; arrastar pela alça à esquerda reordena; o menu flutuante ajusta tipo, alternativa correta e valor.
+  - Folha ao vivo: clique seleciona a questão (e o card) e abre o menu flutuante, que fecha ao clicar fora ou com Esc; **duplo clique** (ou F2) edita o texto ali mesmo, mostrando o LaTeX cru; arrastar pela alça à esquerda reordena; o menu flutuante ajusta tipo, alternativa correta e valor.
   - Barra superior: título, status de salvamento, contador de pontos (verde quando bate com o “Valor total”, âmbar com ⚠ quando não), seletor de versões A/B/C, IA, configurações de impressão e menu Imprimir.
   - Salvamento automático ~1 s após cada alteração. Rascunhos inválidos são salvos; só a exportação é bloqueada.
 - **Impressão** (`#/prova/:id/imprimir?versao=A&modo=aluno`): use “Imprimir / Salvar PDF” e escolha “Salvar como PDF”, papel A4, margens padrão, sem cabeçalhos e rodapés do navegador.
 
-### LaTeX
+### Editor de texto e LaTeX
+
+Enunciado, resolução, resposta esperada e instruções têm uma barra com **Negrito**, *Itálico*, listas e **Equação**. O botão Equação abre um painel com símbolos (fração, potência, índice, raiz, vetor, Δ, letras gregas, unidades…) e prévia, e insere o LaTeX no texto. Também dá para escrever direto:
 
 - Na linha: `$v = \frac{\Delta s}{\Delta t}$`
 - Em destaque: `$$F = m \cdot a$$` (numa linha própria)

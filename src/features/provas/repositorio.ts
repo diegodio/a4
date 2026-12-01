@@ -87,7 +87,7 @@ export const repositorioLocal: RepositorioProvas = {
     if (!orig) throw new Error("Prova não encontrada.");
     const doc: Prova = {
       ...structuredClone(orig.documento),
-      titulo: `${orig.documento.titulo} (cópia)`,
+      titulo: `${orig.documento.titulo.trim() || "Sem título"} (cópia)`,
     };
     doc.questoes = doc.questoes.map(duplicarQuestao);
     return this.criar(doc);

@@ -54,7 +54,6 @@ export function validarProva(prova: Prova): ResultadoValidacao {
   const erros: Problema[] = [];
   const avisos: Problema[] = [];
 
-  if (!prova.titulo.trim()) erros.push({ campo: "titulo", mensagem: "A prova precisa de um título." });
   if (prova.questoes.length === 0) erros.push({ campo: "questoes", mensagem: "A prova não tem nenhuma questão." });
   prova.questoes.forEach((q, i) => erros.push(...validarQuestao(q, i + 1)));
 

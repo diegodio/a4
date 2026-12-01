@@ -58,7 +58,11 @@ export const QuestaoSchema = z.discriminatedUnion("tipo", [
   QuestaoDiscursivaSchema,
 ]);
 
+export const MODELOS_CABECALHO = ["newton", "personalizado"] as const;
+
 export const CabecalhoSchema = z.object({
+  /** "newton": cabeçalho do Colégio Newton Guimarães (escola e logo fixos). "personalizado": mesmo formato, campos livres. */
+  modelo: z.enum(MODELOS_CABECALHO).default("personalizado"),
   escola: z.string().default(""),
   logoUrl: z.string().url().optional(),
   professor: z.string().default(""),
@@ -87,7 +91,8 @@ export const ConfigImpressaoSchema = z.object({
 export const ProvaSchema = z
   .object({
     versaoSchema: z.literal(1),
-    titulo: z.string().min(1),
+    // Título é só o nome da prova na lista; não é impresso e pode ficar vazio.
+    titulo: z.string(),
     cabecalho: CabecalhoSchema,
     questoes: z.array(QuestaoSchema),
     impressao: ConfigImpressaoSchema,
@@ -115,6 +120,7 @@ export type Afirmacao = z.infer<typeof AfirmacaoSchema>;
 export type Cabecalho = z.infer<typeof CabecalhoSchema>;
 export type ConfigImpressao = z.infer<typeof ConfigImpressaoSchema>;
 export type Imagem = z.infer<typeof ImagemSchema>;
+export type ModeloCabecalho = Cabecalho["modelo"];
 
 export const NOMES_TIPO: Record<TipoQuestao, string> = {
   objetiva: "Objetiva",
