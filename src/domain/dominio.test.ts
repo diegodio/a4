@@ -232,3 +232,13 @@ describe("discursiva", () => {
     expect(ProvaSchema.safeParse(p).success).toBe(true);
   });
 });
+
+describe("tipo de avaliação", () => {
+  it("prova antiga ganha tipo 'Avaliação'; tipos válidos são aceitos", () => {
+    const p = provaExemplo();
+    const antiga = JSON.parse(JSON.stringify(p));
+    delete antiga.cabecalho.tipoAvaliacao;
+    expect(migrarProva(antiga).cabecalho.tipoAvaliacao).toBe("Avaliação");
+    expect(ProvaSchema.safeParse({ ...p, cabecalho: { ...p.cabecalho, tipoAvaliacao: "Recuperação" } }).success).toBe(true);
+  });
+});

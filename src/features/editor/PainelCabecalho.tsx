@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { MODELOS_CABECALHO, type Cabecalho, type ModeloCabecalho } from "@/domain/prova";
+import { MODELOS_CABECALHO, PERIODOS, TIPOS_AVALIACAO, type Cabecalho, type ModeloCabecalho } from "@/domain/prova";
+
+type TipoAvaliacao = (typeof TIPOS_AVALIACAO)[number];
 import { PRESETS_CABECALHO, resolverCabecalho } from "@/domain/cabecalhos";
 import { NativeSelect } from "@/components/ui/select";
 import { urlLogo } from "@/features/impressao/ProvaImpressa";
@@ -30,7 +32,7 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
     }
   };
   const cab = resolverCabecalho(c);
-  const texto = (campo: "escola" | "professor" | "disciplina" | "turma" | "periodo", rotulo: string, ph?: string) => (
+  const texto = (campo: "escola" | "professor" | "disciplina" | "turma", rotulo: string, ph?: string) => (
     <div className="space-y-1">
       <Label htmlFor={`${id}-${campo}`}>{rotulo}</Label>
       <Input id={`${id}-${campo}`} value={c[campo]} placeholder={ph} onChange={(e) => onChange((x) => ({ ...x, [campo]: e.target.value }))} />
@@ -101,9 +103,35 @@ export function PainelCabecalho({ cabecalho: c, onChange }: Props) {
               Professora (imprime “Prof.ª” em vez de “Prof.”)
             </label>
           </div>
-          {texto("disciplina", "Disciplina", "sai como “AVALIAÇÃO DE …”")}
+          {texto("disciplina", "Disciplina", "ex.: Física")}
           {texto("turma", "Série")}
-          {texto("periodo", "Período", "ex.: 1º Trimestre")}
+          <div className="space-y-1">
+            <Label htmlFor={`${id}-periodo`}>Período</Label>
+            <NativeSelect id={`${id}-periodo`} className="w-full" value={c.periodo} onChange={(e) => onChange((x) => ({ ...x, periodo: e.target.value }))}>
+              <option value="">(nenhum)</option>
+              {PERIODOS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+              {c.periodo && !(PERIODOS as readonly string[]).includes(c.periodo) && <option value={c.periodo}>{c.periodo}</option>}
+            </NativeSelect>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`${id}-tipo`}>Tipo de avaliação</Label>
+            <NativeSelect
+              id={`${id}-tipo`}
+              className="w-full"
+              value={c.tipoAvaliacao ?? "Avaliação"}
+              onChange={(e) => onChange((x) => ({ ...x, tipoAvaliacao: e.target.value as TipoAvaliacao }))}
+            >
+              {TIPOS_AVALIACAO.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
           <div className="space-y-1">
             <Label htmlFor={`${id}-data`}>Data (vazio = ___/___/___)</Label>
             <Input id={`${id}-data`} type="date" value={c.data} onChange={(e) => onChange((x) => ({ ...x, data: e.target.value }))} />
