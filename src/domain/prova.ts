@@ -96,8 +96,12 @@ export const ConfigImpressaoSchema = z.object({
   colunas: z.union([z.literal(1), z.literal(2)]).default(1),
   tamanhoFonte: z.number().min(9).max(14).default(11),
   incluirFolhaRespostas: z.boolean().default(false),
-  /** Quadro "Questão × Resposta" no final da prova (mesma página). */
+  /** Quadro "Questão × Resposta" no pé da última página da prova. */
   quadroRespostas: z.boolean().default(false),
+  /** Valor da questão: "(0,5 pontos)" ou "(0,5)". */
+  formatoValor: z.enum(["extenso", "curto"]).default("extenso"),
+  /** Onde o valor aparece: à direita do enunciado ou logo após o número. */
+  posicaoValor: z.enum(["direita", "antes"]).default("direita"),
   numeroVersoes: z.number().int().min(1).max(6).default(1),
   embaralharQuestoes: z.boolean().default(false),
   semente: z.number().int().default(() => Math.floor(Math.random() * 1e9)),

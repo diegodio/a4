@@ -85,7 +85,11 @@ export function GabaritoImpresso({ prova, versoes }: { prova: Prova; versoes: Ve
           {prova.questoes.map((q, i) =>
             comResolucao.includes(q) ? (
               <div key={q.id} className="folha-questao gab-resolucao">
-                <QuestaoImpressa questao={{ ...q, ...(q.tipo === "discursiva" ? { linhasResposta: 0 } : {}) }} numero={i + 1} />
+                <QuestaoImpressa
+                  questao={{ ...q, ...(q.tipo === "discursiva" ? { linhasResposta: 0 } : {}) }}
+                  numero={i + 1}
+                  estiloValor={{ formato: prova.impressao.formatoValor ?? "extenso", posicao: prova.impressao.posicaoValor ?? "direita" }}
+                />
                 {q.tipo === "discursiva" && q.respostaEsperada?.trim() && (
                   <div className="gab-resposta">
                     <strong>Resposta esperada:</strong> <Markdown texto={q.respostaEsperada} />
