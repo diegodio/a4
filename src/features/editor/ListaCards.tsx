@@ -14,12 +14,14 @@ type Acoes = {
   remover: (id: string) => void;
   selecionar: (id: string) => void;
   confirmarIA: (id: string) => void;
+  alternarRecolhido: (id: string) => void;
 };
 
 interface Props extends Acoes {
   questoes: Questao[];
   validacao: ResultadoValidacao;
   selecionadaId?: string;
+  recolhidos: Set<string>;
 }
 
 function CardOrdenavel(props: Omit<CardQuestaoProps, "alca" | "arrastando" | "style">) {
@@ -35,7 +37,7 @@ function CardOrdenavel(props: Omit<CardQuestaoProps, "alca" | "arrastando" | "st
   );
 }
 
-export function ListaCards({ questoes, validacao, selecionadaId, ...acoes }: Props) {
+export function ListaCards({ questoes, validacao, selecionadaId, recolhidos, ...acoes }: Props) {
   const sensores = useSensoresDnd();
   const numeroDe = (id: string) => questoes.findIndex((q) => q.id === id) + 1;
 
@@ -66,6 +68,8 @@ export function ListaCards({ questoes, validacao, selecionadaId, ...acoes }: Pro
               onRemover={() => acoes.remover(q.id)}
               onSelecionar={() => acoes.selecionar(q.id)}
               onConfirmarIA={() => acoes.confirmarIA(q.id)}
+              recolhido={recolhidos.has(q.id)}
+              onAlternarRecolhido={() => acoes.alternarRecolhido(q.id)}
             />
           ))}
         </div>

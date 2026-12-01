@@ -58,6 +58,10 @@ export function duplicarQuestao(q: Questao): Questao {
   return { ...q, id };
 }
 
+export function novoFormulario(): Prova["formulario"] {
+  return { incluir: false, titulo: "Formulário", colunas: 3, itens: [] };
+}
+
 export function novaProva(titulo = "Nova prova"): Prova {
   return {
     versaoSchema: 1,
@@ -73,13 +77,16 @@ export function novaProva(titulo = "Nova prova"): Prova {
       periodo: "1º Trimestre",
       tipoAvaliacao: "Avaliação",
       instrucoes: "",
+      alunos: 1,
       camposAluno: { nome: true, numero: true, turma: false },
     },
+    formulario: novoFormulario(),
     questoes: [],
     impressao: {
       colunas: 1,
       tamanhoFonte: 11,
       incluirFolhaRespostas: false,
+      quadroRespostas: false,
       numeroVersoes: 1,
       embaralharQuestoes: false,
       semente: Math.floor(Math.random() * 1e9),

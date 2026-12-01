@@ -21,6 +21,8 @@ const QuestaoBase = z.object({
   resolucao: z.string().optional(), // comentário/resolução para o gabarito do professor
   /** Marcada quando a questão veio da IA e ainda não foi revisada pelo professor. */
   origemIA: z.boolean().optional(),
+  /** Marcada quando a questão foi importada de um arquivo e ainda não foi revisada. */
+  importada: z.boolean().optional(),
 });
 
 /** Objetiva sem o refine — usada dentro da união discriminada (que não aceita ZodEffects). */
@@ -81,6 +83,8 @@ export const CabecalhoSchema = z.object({
   tipoAvaliacao: z.enum(TIPOS_AVALIACAO).default("Avaliação"),
   valorTotal: z.number().nonnegative().optional(),
   instrucoes: z.string().default(""), // markdown
+  /** 1 aluno ou dupla (2 linhas "Aluno / Nº"). */
+  alunos: z.union([z.literal(1), z.literal(2)]).default(1),
   camposAluno: z.object({
     nome: z.boolean().default(true),
     numero: z.boolean().default(true),
@@ -92,9 +96,19 @@ export const ConfigImpressaoSchema = z.object({
   colunas: z.union([z.literal(1), z.literal(2)]).default(1),
   tamanhoFonte: z.number().min(9).max(14).default(11),
   incluirFolhaRespostas: z.boolean().default(false),
+  /** Quadro "Questão × Resposta" no final da prova (mesma página). */
+  quadroRespostas: z.boolean().default(false),
   numeroVersoes: z.number().int().min(1).max(6).default(1),
   embaralharQuestoes: z.boolean().default(false),
   semente: z.number().int().default(() => Math.floor(Math.random() * 1e9)),
+});
+
+export const FormularioSchema = z.object({
+  incluir: z.boolean().default(false),
+  titulo: z.string().default("Formulário"),
+  colunas: z.number().int().min(1).max(4).default(3),
+  /** Cada item é uma célula (Markdown + LaTeX); quebras de linha viram linhas dentro da célula. */
+  itens: z.array(z.object({ id: z.string().uuid(), texto: z.string() })).default([]),
 });
 
 export const ProvaSchema = z
@@ -103,6 +117,7 @@ export const ProvaSchema = z
     // Título é só o nome da prova na lista; não é impresso e pode ficar vazio.
     titulo: z.string(),
     cabecalho: CabecalhoSchema,
+    formulario: FormularioSchema.default({}),
     questoes: z.array(QuestaoSchema),
     impressao: ConfigImpressaoSchema,
   })
@@ -130,6 +145,7 @@ export type Cabecalho = z.infer<typeof CabecalhoSchema>;
 export type ConfigImpressao = z.infer<typeof ConfigImpressaoSchema>;
 export type Imagem = z.infer<typeof ImagemSchema>;
 export type ModeloCabecalho = Cabecalho["modelo"];
+export type Formulario = z.infer<typeof FormularioSchema>;
 
 export const NOMES_TIPO: Record<TipoQuestao, string> = {
   objetiva: "Objetiva",

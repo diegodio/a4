@@ -5,6 +5,7 @@ import { letraAlternativa } from "@/domain/letras";
 import { fmtData, fmtNumero } from "@/domain/formato";
 import { resolverCabecalho } from "@/domain/cabecalhos";
 import { TextoEditavel } from "./TextoEditavel";
+import { Markdown } from "@/components/Markdown";
 import "./impressao.css";
 
 export type CampoCabecalhoTexto = "escola" | "professor" | "disciplina" | "turma" | "instrucoes";
@@ -77,8 +78,9 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
             <td className="cab-logo">{logo && <img src={logo} alt="Logo da escola" />}</td>
             <td className="cab-centro">
               <div className="cab-escola">{cab.fixo ? cab.escola : txt("escola", "Escola")}</div>
-              {(c.camposAluno.nome || c.camposAluno.numero) && (
-                <div className="cab-aluno">
+              {(c.camposAluno.nome || c.camposAluno.numero) &&
+                Array.from({ length: c.alunos === 2 ? 2 : 1 }, (_, i) => (
+                <div className="cab-aluno" key={i}>
                   {c.camposAluno.nome && (
                     <>
                       <span>Aluno:</span>
@@ -92,7 +94,7 @@ function CabecalhoImpresso({ prova, versao, interacao }: Props) {
                     </>
                   )}
                 </div>
-              )}
+                ))}
               <div className="cab-dados">
                 <span>Data {c.data ? fmtData(c.data) : "___/___/___"}</span>
                 <span>Valor: {c.valorTotal !== undefined ? fmtNumero(c.valorTotal) : ""}</span>
@@ -197,6 +199,70 @@ export function QuestaoImpressa({ questao: q, numero, interacao }: { questao: Qu
   );
 }
 
+/** Formulário (tabela de fórmulas) entre o cabeçalho e as questões. */
+export function FormularioImpresso({ prova }: { prova: Prova }) {
+  const f = prova.formulario;
+  if (!f?.incluir || f.itens.length === 0) return null;
+  const cols = Math.max(1, Math.min(4, f.colunas));
+  const linhas: (typeof f.itens)[] = [];
+  for (let i = 0; i < f.itens.length; i += cols) linhas.push(f.itens.slice(i, i + cols));
+  return (
+    <section className="formulario">
+      {f.titulo.trim() && <div className="formulario-titulo">{f.titulo}</div>}
+      <table className="formulario-tabela">
+        <tbody>
+          {linhas.map((linha, i) => (
+            <tr key={i}>
+              {linha.map((item, j) => (
+                <td key={item.id} colSpan={j === linha.length - 1 ? cols - linha.length + 1 : 1}>
+                  {item.texto.split("\n").map((l, k) => (
+                    <div key={k}>
+                      <Markdown inline texto={l} />
+                    </div>
+                  ))}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/** Quadro de respostas (Questão × Resposta) no final da prova, em blocos de até 10 questões. */
+export function QuadroRespostas({ versao }: { versao: VersaoProva }) {
+  const n = versao.questoes.length;
+  if (n === 0) return null;
+  const blocos: number[][] = [];
+  for (let i = 1; i <= n; i += 10) blocos.push(Array.from({ length: Math.min(10, n - i + 1) }, (_, k) => i + k));
+  return (
+    <section className="quadro">
+      <div className="quadro-titulo">QUADRO DE RESPOSTAS</div>
+      {blocos.map((nums, b) => (
+        <table key={b} className="quadro-tabela">
+          <tbody>
+            <tr>
+              <th scope="row">Questão</th>
+              {nums.map((x) => (
+                <th key={x} scope="col">
+                  {x}
+                </th>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">Resposta</th>
+              {nums.map((x) => (
+                <td key={x} />
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      ))}
+    </section>
+  );
+}
+
 export function FolhaRespostas({ prova, versao }: { prova: Prova; versao: VersaoProva }) {
   const objetivas = versao.questoes.filter((q) => q.questao.tipo === "objetiva");
   if (objetivas.length === 0) return null;
@@ -269,7 +335,9 @@ export function ProvaImpressa({ prova, versao, interacao, folhaRespostas }: Prop
   return (
     <article className="folha" style={estilo}>
       <CabecalhoImpresso prova={prova} versao={versao} interacao={interacao} />
+      <FormularioImpresso prova={prova} />
       {interacao?.envolverLista ? interacao.envolverLista(lista) : lista}
+      {prova.impressao.quadroRespostas && <QuadroRespostas versao={versao} />}
       {incluirFolha && <FolhaRespostas prova={prova} versao={versao} />}
     </article>
   );

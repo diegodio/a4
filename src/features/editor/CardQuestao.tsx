@@ -1,5 +1,5 @@
 import { forwardRef, useId, type HTMLAttributes } from "react";
-import { ArrowDown, ArrowUp, Copy, GripVertical, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, CircleAlert, Copy, FileInput, GripVertical, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { NOMES_TIPO, type Questao, type TipoQuestao } from "@/domain/prova";
 import type { Problema } from "@/domain/validar";
 import { converterQuestao, novaAfirmacao, novaAlternativa } from "@/domain/fabrica";
@@ -25,6 +25,8 @@ export interface CardQuestaoProps {
   onRemover: () => void;
   onSelecionar: () => void;
   onConfirmarIA: () => void;
+  recolhido: boolean;
+  onAlternarRecolhido: () => void;
   /** Props do dnd-kit para a alça de arrastar. */
   alca?: HTMLAttributes<HTMLButtonElement>;
   arrastando?: boolean;
@@ -51,7 +53,7 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
         "rounded-lg border bg-card text-card-foreground transition-shadow",
         selecionada && "border-primary ring-1 ring-primary",
         arrastando && "z-10 opacity-80 shadow-lg",
-        q.origemIA && "border-l-4 border-l-violet-500",
+        (q.origemIA || q.importada) && "border-l-4 border-l-violet-500",
       )}
       aria-label={`Questão ${numero}`}
       role="group"
@@ -65,6 +67,16 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
           {...alca}
         >
           <GripVertical className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          className="rounded-sm p-0.5 text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-expanded={!props.recolhido}
+          aria-label={props.recolhido ? `Expandir questão ${numero}` : `Recolher questão ${numero}`}
+          title={props.recolhido ? "Expandir" : "Recolher"}
+          onClick={props.onAlternarRecolhido}
+        >
+          {props.recolhido ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
         <span className="mr-1 text-sm font-semibold tabular-nums">{numero}.</span>
         <Label htmlFor={`${id}-tipo`} className="sr-only">
@@ -107,7 +119,30 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
         </div>
       </div>
 
+      {props.recolhido ? (
+        <button
+          type="button"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-muted-foreground hover:bg-accent/50"
+          onClick={props.onAlternarRecolhido}
+          aria-label={`Expandir questão ${numero}`}
+        >
+          <span className="min-w-0 flex-1 truncate">{q.enunciado.trim() || "(sem enunciado)"}</span>
+          {problemas.length > 0 && (
+            <span className="flex shrink-0 items-center gap-1 text-xs text-destructive">
+              <CircleAlert className="h-3.5 w-3.5" /> {problemas.length}
+            </span>
+          )}
+        </button>
+      ) : (
       <div className="space-y-3 p-3">
+        {q.importada && !q.origemIA && (
+          <div className="flex items-center gap-2 rounded-md bg-violet-500/10 px-2 py-1.5 text-xs text-violet-700 dark:text-violet-300">
+            <FileInput className="h-3.5 w-3.5" /> Importada de arquivo — confira o texto e a resposta correta.
+            <Button size="sm" variant="outline" className="ml-auto h-6 text-xs" onClick={props.onConfirmarIA}>
+              Confirmar
+            </Button>
+          </div>
+        )}
         {q.origemIA && (
           <div className="flex items-center gap-2 rounded-md bg-violet-500/10 px-2 py-1.5 text-xs text-violet-700 dark:text-violet-300">
             <Sparkles className="h-3.5 w-3.5" /> Criada pela IA — revise antes de usar.
@@ -326,6 +361,7 @@ export const CardQuestao = forwardRef<HTMLDivElement, CardQuestaoProps>(function
           </ul>
         )}
       </div>
+      )}
     </div>
   );
 });
