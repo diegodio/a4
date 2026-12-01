@@ -64,6 +64,8 @@
 
 /* Quadro de respostas */
 .quadro-espaco { break-inside: auto; }
+.folha-questoes-continua { break-before: page; page-break-before: always; }
+.quadro-topo { margin: 0 0 5mm; }
 .quadro { margin-top: 0; break-inside: avoid; page-break-inside: avoid; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
 .quadro-titulo { text-align: center; font-weight: 700; margin-bottom: 1mm; }
 .quadro-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 2mm; }

@@ -19,3 +19,21 @@ describe("paginação do quadro de respostas", () => {
     expect(espacoAntesDoQuadro(950, 100, P)).toBeCloseTo(50 + 900 - FOLGA, 5);
   });
 });
+
+describe("quadro no pé de uma página específica", () => {
+  const P = 1000;
+  it("1 coluna: reserva o espaço do quadro na página escolhida", async () => {
+    const { blocosAtePagina } = await import("./paginacao");
+    // pág. 1: início 200, reserva 150 → cabem 650 → 2 blocos de 300
+    expect(blocosAtePagina(200, Array(8).fill(300), 1, 1, 150, P)).toBe(2);
+    // pág. 1 com 3 blocos (sem reserva), pág. 2 com reserva 150 → 850 → 2 blocos
+    expect(blocosAtePagina(200, Array(8).fill(300), 1, 2, 150, P)).toBe(4);
+    // prova menor que a página pedida: todos os blocos
+    expect(blocosAtePagina(200, [100, 100], 1, 2, 150, P)).toBe(2);
+  });
+  it("2 colunas", async () => {
+    const { blocosAtePagina } = await import("./paginacao");
+    // pág. 1: 1000-200-200 = 600 por coluna → 6 + 6 blocos de 100
+    expect(blocosAtePagina(200, Array(30).fill(100), 2, 1, 200, P)).toBe(12);
+  });
+});

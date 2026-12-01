@@ -87,6 +87,7 @@ export function novaProva(titulo = "Nova prova"): Prova {
       tamanhoFonte: 11,
       incluirFolhaRespostas: false,
       quadroRespostas: false,
+      posicaoQuadro: "ultima",
       formatoValor: "extenso",
       posicaoValor: "direita",
       numeroVersoes: 1,
