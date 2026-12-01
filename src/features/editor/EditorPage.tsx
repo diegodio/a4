@@ -200,7 +200,9 @@ export default function EditorPage() {
         <PainelFormulario formulario={prova.formulario} onChange={(fn) => atualizar((p) => ({ ...p, formulario: fn(p.formulario ?? novoFormulario()) }))} />
         <PainelQuadro
           ativo={!!prova.impressao.quadroRespostas}
-          onChange={(v) => atualizar((p) => ({ ...p, impressao: { ...p.impressao, quadroRespostas: v } }))}
+          posicao={prova.impressao.posicaoQuadro ?? "ultima"}
+          onAtivo={(v) => atualizar((p) => ({ ...p, impressao: { ...p.impressao, quadroRespostas: v } }))}
+          onPosicao={(v) => atualizar((p) => ({ ...p, impressao: { ...p.impressao, posicaoQuadro: v } }))}
         />
         {prova.questoes.length > 1 && (
           <div className="flex justify-end gap-1">

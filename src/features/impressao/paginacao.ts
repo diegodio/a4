@@ -69,3 +69,26 @@ export function espacoAntesDoQuadro(usado: number, alturaQuadro: number, pagina 
   const espaco = restante >= alturaQuadro + FOLGA ? restante - alturaQuadro : restante + pagina - alturaQuadro;
   return Math.max(0, espaco - FOLGA);
 }
+
+/**
+ * Quantos blocos cabem nas páginas 1..n, reservando `reserva` px no pé da página n
+ * (para o quadro de respostas). O restante continua na página n + 1.
+ */
+export function blocosAtePagina(inicio: number, blocos: number[], colunas: 1 | 2, n: number, reserva: number, pagina = ALTURA_UTIL): number {
+  let i = 0;
+  let topo = inicio;
+  for (let pg = 1; pg <= n && i < blocos.length; pg++) {
+    const disp = pagina - topo - (pg === n ? reserva : 0);
+    if (colunas === 1) {
+      let y = 0;
+      while (i < blocos.length && (y + blocos[i] <= disp + TOL || (y === 0 && blocos[i] > pagina - topo && pg < n))) {
+        y += blocos[i];
+        i++;
+      }
+    } else {
+      i += preencherDuasColunas(blocos.slice(i), disp);
+    }
+    topo = 0;
+  }
+  return i;
+}

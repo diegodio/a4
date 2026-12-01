@@ -98,6 +98,8 @@ export const ConfigImpressaoSchema = z.object({
   incluirFolhaRespostas: z.boolean().default(false),
   /** Quadro "Questão × Resposta" no pé da última página da prova. */
   quadroRespostas: z.boolean().default(false),
+  /** Onde fica o quadro: no pé da última/1ª/2ª página, ou no começo (acima/abaixo do formulário). */
+  posicaoQuadro: z.enum(["ultima", "pagina1", "pagina2", "antesFormulario", "depoisFormulario"]).default("ultima"),
   /** Valor da questão: "(0,5 pontos)" ou "(0,5)". */
   formatoValor: z.enum(["extenso", "curto"]).default("extenso"),
   /** Onde o valor aparece: à direita do enunciado ou logo após o número. */
